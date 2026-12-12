@@ -1,0 +1,18 @@
+# Files created by the operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
+
+# Temporary files and logs
+*.log
+*.tmp
+*.bak
+*~
+
+# Secrets (never upload passwords or keys)
+.env
+.env.*
