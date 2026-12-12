@@ -72,12 +72,13 @@ h1{font:600 clamp(2rem,4.4vw,2.9rem)/1 Oswald,sans-serif;margin:0;letter-spacing
 .main.on{grid-template-columns:minmax(0,1.65fr) minmax(19rem,1fr);margin-top:0;min-height:calc(100vh - 9rem)}
 .main.on.wide{grid-template-columns:minmax(0,1fr)}
 .main.on.solo{grid-template-columns:minmax(0,52rem);justify-content:center}
-.cols{display:grid;gap:0 22px;align-items:start}.cols h3{margin-top:.6rem}
+.cols{display:grid;gap:0 22px;align-items:start}
 @media(min-width:861px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .side{display:grid;gap:22px}
+@media(min-width:861px) and (min-height:521px){.side{position:sticky;top:5rem}}
 .side .map text{font-size:20px}.side .map g[data-person] circle{r:22px}.side .map g[data-person] text{font-size:21px;transform:translateY(1.5px)}
 #steph:focus{outline:none}
-.step h2{font:600 1.7rem/1.15 Oswald,sans-serif;margin:0 0 .5rem}
+.step h2{font:600 2.1rem/1.15 Oswald,sans-serif;color:var(--navy);margin:0 0 .7rem;padding-bottom:.55rem;border-bottom:3px solid var(--navy)}
 .step h2 span{display:block;font:700 .85rem var(--mono);color:var(--mut);margin-bottom:.25rem}
 .foot{position:sticky;bottom:0;z-index:5;margin:1.2rem -18px -18px;padding:.7rem 18px .9rem;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 18px 18px}
 .foot p{margin:0 0 .45rem;font-weight:700;text-align:center}
@@ -144,12 +145,17 @@ input[type=checkbox]{width:1.45rem;height:1.45rem;min-height:0;flex:none;accent-
 .big4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin-top:.5rem}
 .big4 button{font-size:.9rem;padding:.4rem;border-width:2px;background:#fff}
 .big4 button[aria-pressed=true]{color:#fff}
-.filters{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:1rem;margin-bottom:.8rem;padding-bottom:.2rem}
+.filters{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem;margin-bottom:.8rem;padding-bottom:.2rem}
 .filters button{flex:none;font-weight:400;font-size:.9rem}
 .filters button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:700}
 .clock{height:.5rem;border-radius:1rem;background:var(--soft);overflow:hidden;margin:.4rem 0 1rem}.clock i{display:block;height:100%;background:var(--o)}
 .kv{display:grid;grid-template-columns:7rem 1fr;gap:.25rem .7rem;font-size:.94rem}.kv dt{color:var(--mut)}.kv dd{margin:0}
-h3{font:700 1rem/1.35 var(--mono);color:var(--navy);background:#eef1f5;border-left:4px solid var(--navy);border-radius:.45rem;padding:.45rem .75rem;margin:1.2rem 0 .6rem}
+.sect{border:2px solid var(--navy);border-radius:.85rem;margin:1.2rem 0 0;background:#f6f8fa}
+h3{font:700 1.15rem/1.3 var(--mono);color:#fff;background:var(--navy);border-radius:.65rem .65rem 0 0;padding:.6rem .9rem;margin:0}
+.sbox{padding:.8rem}.sbox>:last-child{margin-bottom:0}
+.edited{background:#fff3c4;font-weight:700}
+.stale{border:2px solid var(--r);border-radius:.6rem;padding:.5rem .7rem;margin:.5rem 0 0;font-weight:700}
+@media(max-width:520px){.sbox{padding:.55rem}}
 ol.log{padding-left:1.2rem;font-size:.9rem;margin:0}ol.log li{margin-bottom:.3rem}
 #print{display:none}
 @page{size:A4 landscape;margin:9mm}
@@ -245,7 +251,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const now=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const dur=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+' min '+(s%60)+' s'};
 // Resets the demo to its starting state
-function fresh(){S={started:null,step:'bulletin',ranked:false,finished:false,endAsk:false,undo:null,score:false,why:'',res:SAMPLE_PEOPLE.map((a,i)=>({id:i,name:a[0],age:a[1],flags:a[2],phone:a[3],lang:a[4],family:a[5],tell:a[6],alert:a[7],zone:a[8],need:a[9],diff:a[10],sup:a[11],purok:a[12],home:a[13],access:a[14],bring:a[15],x:a[16],y:a[17],status:null,esc:0,pin:null,team:null,stage:null,tA:null})),bul:{text:SAMPLE_BULLETIN,f:null,chk:{},ok:false},t0:null,tA:null,sent:false,ask:false,rep:[],log:[],sim:0,filt:'all',sheet:null,pid:null,pinAsk:null,reas:null,adding:false,q:''}}
+function fresh(){S={started:null,step:'bulletin',ranked:false,finished:false,endAsk:false,undo:null,score:false,edits:{},editing:null,draft:'',draftBase:'',why:'',res:SAMPLE_PEOPLE.map((a,i)=>({id:i,name:a[0],age:a[1],flags:a[2],phone:a[3],lang:a[4],family:a[5],tell:a[6],alert:a[7],zone:a[8],need:a[9],diff:a[10],sup:a[11],purok:a[12],home:a[13],access:a[14],bring:a[15],x:a[16],y:a[17],status:null,esc:0,pin:null,team:null,stage:null,tA:null})),bul:{text:SAMPLE_BULLETIN,f:null,chk:{},ok:false},t0:null,tA:null,sent:false,ask:false,rep:[],log:[],sim:0,filt:'all',sheet:null,pid:null,pinAsk:null,reas:null,adding:false,q:''}}
 // Adds a line to the activity log
 function log(t){S.log.unshift([now(),t])}
 
@@ -288,6 +294,22 @@ function directAlert(r){if(r.alert==='none')return '';const f=S.bul.f||{},who=re
  if(r.alert==='voice')return r.lang==='il'?`Awag nga adda timek: Daytoy ket awag manipud iti Barangay Sample. Adda Signal Number ${f.level}. Umay ni ${who} tapno kaduaenkayo nga agturong iti ${shelter(r)} sakbay ti ${f.by}. Isaganayo ti agasyo ken ID. Saankayo a pumanaw nga agmaymaysa.`:`Tawag na may boses: Ito po ay tawag mula sa Barangay Sample. May Signal Number ${f.level}. Darating po si ${who} para samahan kayo sa ${shelter(r)} bago ${f.by}. Ihanda po ang inyong gamot at ID. Huwag pong umalis nang mag-isa.`;
  return r.lang==='il'?`INGAT BARANGAI: Signal No. ${f.level}. Umay ni ${who} tapno kaduaenka nga agturong iti ${shelter(r)} sakbay ti ${f.by}. Isagana ti agasmo ken ID.`:`INGAT BARANGAI: Signal No. ${f.level}. Darating si ${who} para samahan ka sa ${shelter(r)} bago ${f.by}. Ihanda ang gamot at ID.`}
 
+/* ========== EDITING MESSAGES BEFORE THEY ARE SENT ========== */
+// Each message has a key: "responder:Purok 1" or "resident:3". S.edits keeps the officer's version and the original it was based on
+const originalMessage=key=>{const [kind,id]=key.split(':');return kind==='responder'?responderMessage(id):directAlert(S.res[+id])};
+const currentMessage=key=>S.edits[key]?S.edits[key].text:originalMessage(key);
+// True when the bulletin or the order changed after the officer edited the message
+const isOutdated=key=>!S.sent&&!!S.edits[key]&&S.edits[key].base!==originalMessage(key);
+const outdatedCount=()=>Object.keys(S.edits).filter(isOutdated).length;
+const messageName=key=>{const [kind,id]=key.split(':');return kind==='responder'?RESPONDERS[id].name:S.res[+id].name};
+// One person's part of their responder's list (the whole message if the officer rewrote it)
+function listEntry(r){const text=currentMessage('responder:'+r.purok),part=text.split(' | ').find(x=>x.includes(respectfulName(r)+' ('));return part?part.replace(/^.*?: (?=#)/,''):text}
+// A message with its Edit button, or the text box while it is being edited
+function messageBox(key){const name=esc(messageName(key)),edited=!!S.edits[key];
+ if(S.editing===key)return `<label for="msg">Message to ${name}</label><textarea id="msg">${esc(S.draft)}</textarea><div class="row" style="margin-top:.5rem"><button class="pri" id="msgsave">Save</button><button id="msgcancel">Cancel</button></div>`;
+ return `<div class="sms" style="white-space:pre-wrap">${esc(currentMessage(key))}</div>${isOutdated(key)?`<p class="stale">The bulletin or list changed after you edited this. Edit it again or use the original.</p>`:''}
+<div class="row" style="margin-top:.5rem">${S.sent?'':`<button class="linkb" data-edit="${key}" aria-label="Edit message to ${name}" ${S.editing?'disabled':''}>Edit message</button>${edited?`<button class="linkb" data-original="${key}" aria-label="Use original message to ${name}" ${S.editing?'disabled':''}>Use original</button>`:''}`}${edited?'<span class="tag edited">Edited by officer</span>':''}</div>`}
+
 /* ========== AI JOB 3: REPLY SORTING ========== */
 // Sorts a reply into rescue, evac, safe or wait (unclear). Urgent words are checked first, so urgency wins
 // DEMO: simple pattern matching. The real system would use an AI model here.
@@ -304,7 +326,7 @@ const isSafe=r=>r.status==='safe'||r.status==='evac';
 function whatIsLeft(k){const n=(c,one,many)=>c+' '+(c===1?one:many);
  if(k==='bulletin'){const f=S.bul.f;if(S.bul.ok)return '';if(!f)return 'First, press “Read this bulletin”.';const c=Object.keys(f).filter(x=>S.bul.chk[x]!=='ok').length;return n(c,'field','fields')+' left to mark ✓ Correct.'}
  if(k==='rank')return S.bul.ok?'':'Check the bulletin first.';
- if(k==='notify')return S.sent?'':!S.bul.ok?'Check the bulletin first.':S.ask?'Press “Yes, send now” to send the alerts.':'Read the messages, then press “Click to Approve and Send Alerts” below them.';
+ if(k==='notify')return S.sent?'':!S.bul.ok?'Check the bulletin first.':S.editing?'Save or cancel the message you are editing.':outdatedCount()?n(outdatedCount(),'edited message is','edited messages are')+' out of date. Check the red note.':S.ask?'Press “Yes, send now” to send the alerts.':'Read the messages, then press “Click to Approve and Send Alerts” below them.';
  if(k==='replies'){if(!S.sent)return 'Send the alerts first.';if(!S.rep.length)return 'First, press “Show incoming replies”.';const c=S.rep.filter(p=>!p.done).length;return c?n(c,'reply','replies')+' left to decide.':''}
  if(!S.sent)return 'Send the alerts first.';const c=S.res.filter(r=>!isSafe(r)).length;return c?n(c,'person is','people are')+' not yet safe or evacuated.':''}
 // Is this step finished, and may the officer open it?
@@ -351,9 +373,9 @@ const SCREENS={
 // Step 1: Check bulletin
 bulletin:()=>{const lock=S.bul.ok&&S.sent;return `<p class="lead">Paste the official bulletin, then check what the AI read.</p>
 <label for="b-text">Official bulletin</label><textarea id="b-text">${esc(S.bul.text)}</textarea><button class="pri" id="b-run" style="margin:.6rem 0 1rem;width:100%">Read this bulletin</button>
-${S.bul.f?`<div class="card"><div class="row sp"><b>Is each field correct?</b><span class="note">${Object.keys(S.bul.f).filter(k=>S.bul.chk[k]==='ok').length} of ${Object.keys(S.bul.f).length} marked correct</span></div>
+${S.bul.f?`<section class="sect"><h3>Is each field correct?</h3><div class="sbox"><div class="card"><div class="row sp"><span class="note">${Object.keys(S.bul.f).filter(k=>S.bul.chk[k]==='ok').length} of ${Object.keys(S.bul.f).length} marked correct</span></div>
 ${Object.entries(S.bul.f).map(([k,v])=>{const st=S.bul.chk[k]||'';return `<div class="chk ${st}"><span class="k">${FIELD_LABEL[k]}</span><input type="text" id="bf-${k}" data-k="${k}" value="${esc(v)}" aria-label="${FIELD_LABEL[k]}" ${lock||st!=='no'?'readonly':''}>${lock?'':`<div class="yn" role="group" aria-label="${FIELD_LABEL[k]}"><button class="ok" data-yn="ok" data-key="${k}" aria-pressed="${st==='ok'}">✓ Correct</button><button class="no" data-yn="no" data-key="${k}" aria-pressed="${st==='no'}">✗ Wrong</button></div>`}${st==='no'&&!lock?`<p class="note" style="width:100%;margin:0;color:var(--r)">${k==='level'?'Type the signal number, 1 to 5':v.trim()?'Type the right value':'This is empty. Type the value or “not stated”'}, then press ✓ Correct.</p>`:''}</div>`}).join('')}
-${S.bul.ok?`<p style="color:var(--g);font-weight:700;margin:.8rem 0 0">✓ Every field checked by officer</p>`:''}</div>`:''}
+${S.bul.ok?`<p style="color:var(--g);font-weight:700;margin:.8rem 0 0">✓ Every field checked by officer</p>`:''}</div></div></section>`:''}
 <p class="note">Demo: simple pattern matching stands in for the AI.</p>`},
 
 // Step 2: Who goes first
@@ -365,13 +387,14 @@ ${S.score?`<div class="note">hazard ${c.hz} (${ZONE[r.zone]} zone × ${signalStr
 ${r.pin?'':S.pinAsk===r.id?`<div class="row" style="margin-top:.5rem"><input id="why" value="${esc(S.why)}" aria-label="Reason for moving up" placeholder="Reason for moving up (required)" style="flex:1 1 12rem"><button class="pri" id="pin-ok">Save</button><button id="pin-no">Cancel</button></div>`:`<button class="linkb" data-pin="${r.id}" style="margin-top:.3rem">Move to top…</button>`}</div></div></div>`}).join('')}</div>`,
 
 // Step 3: Send alerts
-notify:()=>{const P=Object.keys(RESPONDERS).filter(p=>S.res.some(r=>r.purok===p)),D=queue().filter(r=>r.alert!=='none');return !S.bul.ok?blocked('Check the bulletin first.','bulletin'):`<div class="cols"><section>
-<h3>To barangay responders (${P.length})</h3><div class="stack">${P.map(p=>`<div class="card"><div class="row sp"><span class="name">${esc(RESPONDERS[p].name)} · ${p}</span><span class="tag">${responderPeople(p).length} people</span></div><div class="note" style="margin:.15rem 0 .5rem">Backup: ${esc(RESPONDERS[p].backup)} · ${LANG[RESPONDERS[p].lang]}</div><div class="sms">${esc(responderMessage(p))}</div></div>`).join('')}</div>
-</section><section><h3>Direct alerts to residents (${D.length})</h3><p class="note" style="margin-top:0">${S.res.length-D.length} people have no own phone: their responder tells them in person.</p>
-<div class="stack">${D.map(r=>`<div class="card"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="tag" style="font-weight:700">${ALERT_LABEL[r.alert]}</span></div><div class="note" style="margin:.15rem 0 .5rem">${esc(r.flags.join(', '))} · ${PHONE_LABEL[r.phone]} · ${LANG[r.lang]}</div><div class="sms">${esc(directAlert(r))}</div></div>`).join('')}</div>
-</section></div>
+notify:()=>{const P=Object.keys(RESPONDERS).filter(p=>S.res.some(r=>r.purok===p)),D=queue().filter(r=>r.alert!=='none');return !S.bul.ok?blocked('Check the bulletin first.','bulletin'):`<div class="cols">
+<section class="sect"><h3>To barangay responders (${P.length})</h3><div class="sbox"><div class="stack">${P.map(p=>`<div class="card"><div class="row sp"><span class="name">${esc(RESPONDERS[p].name)} · ${p}</span><span class="tag">${responderPeople(p).length} people</span></div><div class="note" style="margin:.15rem 0 .5rem">Backup: ${esc(RESPONDERS[p].backup)} · ${LANG[RESPONDERS[p].lang]}</div>${messageBox('responder:'+p)}</div>`).join('')}</div>
+</div></section>
+<section class="sect"><h3>Direct alerts to residents (${D.length})</h3><div class="sbox"><p class="note" style="margin-top:0">${S.res.length-D.length} people have no own phone: their responder tells them in person.</p>
+<div class="stack">${D.map(r=>`<div class="card"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="tag" style="font-weight:700">${ALERT_LABEL[r.alert]}</span></div><div class="note" style="margin:.15rem 0 .5rem">${esc(r.flags.join(', '))} · ${PHONE_LABEL[r.phone]} · ${LANG[r.lang]}</div>${messageBox('resident:'+r.id)}</div>`).join('')}</div>
+</div></section></div>
 <p class="note">Ilocano and Tagalog wording is a draft.</p>
-${S.sent?`<div class="confirm" style="border-color:var(--g)"><b style="color:var(--g)">Sent: ${P.length} responder lists and ${D.length} direct alerts.</b> Bulletin to approved alerts: <b>${dur(S.tA-S.t0)}</b></div>`:S.ask?`<div class="confirm"><p style="margin:0 0 .4rem"><b>Send ${P.length} responder lists and ${D.length} direct alerts now?</b></p><p class="note" style="margin:0 0 .7rem">Responders get SMS, then an automatic call if they don't reply in 10 minutes; then their backup. Direct alerts go out once, by voice call or SMS.</p><div class="row"><button class="pri" id="send">Yes, send now</button><button id="nosend">Not yet</button></div></div>`:`<button class="pri" id="asksend" style="width:100%;min-height:3.2rem">Click to Approve and Send Alerts</button>`}`},
+${S.sent?`<div class="confirm" style="border-color:var(--g)"><b style="color:var(--g)">Sent: ${P.length} responder lists and ${D.length} direct alerts.</b> Bulletin to approved alerts: <b>${dur(S.tA-S.t0)}</b></div>`:S.ask&&!S.editing&&!outdatedCount()?`<div class="confirm"><p style="margin:0 0 .4rem"><b>Send ${P.length} responder lists and ${D.length} direct alerts now?</b></p><p class="note" style="margin:0 0 .7rem">Responders get SMS, then an automatic call if they don't reply in 10 minutes; then their backup. Direct alerts go out once, by voice call or SMS.</p><div class="row"><button class="pri" id="send">Yes, send now</button><button id="nosend">Not yet</button></div></div>`:`<button class="pri" id="asksend" ${S.editing||outdatedCount()?'disabled':''} style="width:100%;min-height:3.2rem">Click to Approve and Send Alerts</button>`}`},
 
 // Step 4: Replies
 replies:()=>!S.sent?blocked('Send the alerts first.','notify'):`<p class="lead">Urgent replies come first. You decide each one.</p>
@@ -384,18 +407,18 @@ ${p.done&&!settled(p)?`<div class="row" style="margin-top:.5rem">${nextActions(r
 status:()=>!S.sent?blocked('Send the alerts first.','notify'):(()=>{const O=['rescue','unreach','wait','evac','safe'],L=S.res.filter(r=>S.filt==='all'||r.status===S.filt).sort((a,b)=>O.indexOf(a.status)-O.indexOf(b.status));
 return `${S.finished&&!whatIsLeft('status')?`<div class="finish" role="status"><b style="color:var(--g);font-size:1.15rem">✓ Everyone is safe or evacuated. Response complete.</b><div class="note">Started ${esc(S.started)} · finished ${esc(S.finished)}. Every decision is in the activity log.</div><button data-open="log" style="margin-top:.6rem">View activity log</button></div>`:''}<p class="lead">Mark everyone “Safe at home” or “Evacuated”. With no update, a person is passed on every 30 minutes: responder, backup, then a rescue team.</p>
 <div class="row sp"><span class="note">Time since alerts (simulated): <b>${S.sim} of 120 min</b></span><button id="tick">Demo: skip 30 minutes</button></div><div class="clock"><i style="width:${S.sim/120*100}%"></i></div>
-${S.filt==='all'?'':`<div class="row sp" style="margin-bottom:.6rem"><b>Showing only: ${STATUS[S.filt][0]} (${L.length})</b><button data-f="all">Show everyone</button></div>`}<div class="stack">${L.map(r=>`<div class="card" style="border-left:6px solid ${STATUS[r.status][1]}"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="pill" style="background:${STATUS[r.status][1]}">${STATUS[r.status][0]}</span></div><div class="note">${esc(r.purok)}, ${esc(r.home)} · ${r.team?(r.stage==='done'?`Rescued by Team ${r.team}`:`<b style="color:var(--r)">Team ${r.team}: ${TEAM_STAGE[r.stage]}</b>`):r.esc?`Passed to ${['','responder','backup responder','rescue team'][r.esc]}`:`Responder: ${esc(responderFor(r).name)}`}</div><div class="row" style="margin-top:.5rem">${nextActions(r)}<button data-person="${r.id}" aria-label="Details for ${esc(r.name)}">Details</button></div></div>`).join('')||'<p class="note">No one in this group.</p>'}</div>
-<div class="filters" role="group" aria-label="Filter by status">${[['all','All',S.res.length],...O.map(k=>[k,STATUS[k][0],S.res.filter(r=>r.status===k).length])].map(([k,t,n])=>`<button data-f="${k}" aria-pressed="${S.filt===k}">${t} (${n})</button>`).join('')}</div>
-<h3>Rescue teams</h3><div class="stack">${TEAMS.map(t=>{const st=S.res.filter(r=>r.team===t.id&&r.stage!=='done');return`<div class="card"><div class="row sp"><span class="name">Team ${t.id}</span><span class="pill" style="background:${st.length?'var(--r)':'var(--g)'}">${st.length?st.length+' active':'Free'}</span></div><div class="note">${esc(t.crew)} · ${esc(t.kit)}</div>${st.length?`<ol style="margin:.4rem 0 0;padding-left:1.2rem">${st.map(r=>`<li><b>${esc(r.name)}</b> · ${TEAM_STAGE[r.stage]}</li>`).join('')}</ol>`:''}</div>`}).join('')}</div>`})(),
+<section class="sect"><h3>People (${S.res.length})</h3><div class="sbox">${S.filt==='all'?'':`<div class="row sp" style="margin-bottom:.6rem"><b>Showing only: ${STATUS[S.filt][0]} (${L.length})</b><button data-f="all">Show everyone</button></div>`}<div class="stack">${L.map(r=>`<div class="card" style="border-left:6px solid ${STATUS[r.status][1]}"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="pill" style="background:${STATUS[r.status][1]}">${STATUS[r.status][0]}</span></div><div class="note">${esc(r.purok)}, ${esc(r.home)} · ${r.team?(r.stage==='done'?`Rescued by Team ${r.team}`:`<b style="color:var(--r)">Team ${r.team}: ${TEAM_STAGE[r.stage]}</b>`):r.esc?`Passed to ${['','responder','backup responder','rescue team'][r.esc]}`:`Responder: ${esc(responderFor(r).name)}`}</div><div class="row" style="margin-top:.5rem">${nextActions(r)}<button data-person="${r.id}" aria-label="Details for ${esc(r.name)}">Details</button></div></div>`).join('')||'<p class="note">No one in this group.</p>'}</div>
+<div class="filters" role="group" aria-label="Filter by status">${[['all','All',S.res.length],...O.map(k=>[k,STATUS[k][0],S.res.filter(r=>r.status===k).length])].map(([k,t,n])=>`<button data-f="${k}" aria-pressed="${S.filt===k}">${t} (${n})</button>`).join('')}</div></div></section>
+<section class="sect"><h3>Rescue teams (${TEAMS.length})</h3><div class="sbox"><div class="stack">${TEAMS.map(t=>{const st=S.res.filter(r=>r.team===t.id&&r.stage!=='done');return`<div class="card"><div class="row sp"><span class="name">Team ${t.id}</span><span class="pill" style="background:${st.length?'var(--r)':'var(--g)'}">${st.length?st.length+' active':'Free'}</span></div><div class="note">${esc(t.crew)} · ${esc(t.kit)}</div>${st.length?`<ol style="margin:.4rem 0 0;padding-left:1.2rem">${st.map(r=>`<li><b>${esc(r.name)}</b> · ${TEAM_STAGE[r.stage]}</li>`).join('')}</ol>`:''}</div>`}).join('')}</div></div></section>`})(),
 
 // Side sheet: one person's details
 person:()=>{const r=S.res[S.pid],c=score(r),n=rankOf(r);return `<div class="row" style="flex-wrap:nowrap;margin-bottom:.6rem"><span class="num" style="background:${personColour(r)};width:2.8rem;height:2.8rem;font-size:1.2rem">${n}</span><div><div class="name" style="font-size:1.2rem">${esc(r.name)}, ${r.age}</div><div>${r.flags.map(f=>`<span class="tag">${esc(f)}</span>`).join('')}<span class="tag" style="font-weight:700">${PHONE_LABEL[r.phone]}</span></div></div></div>
 ${r.status?`<p style="margin:.2rem 0 .6rem"><span class="pill" style="background:${STATUS[r.status][1]}">${STATUS[r.status][0]}</span> ${r.team?`<span class="note">${r.stage==='done'?'Rescued by':'Assigned:'} Team ${r.team}${r.stage&&r.stage!=='done'?' · '+TEAM_STAGE[r.stage]:''}</span>`:''}</p>`:''}
 <dl class="kv"><dt>Address</dt><dd>${esc(r.purok)}, ${esc(r.home)}</dd><dt>Access</dt><dd>${esc(r.access)}</dd><dt>Bring</dt><dd>${esc(r.bring||'—')}</dd><dt>How to tell them</dt><dd>${esc(r.tell)}</dd><dt>Responder</dt><dd><b>${esc(responderFor(r).name)}</b> · backup ${esc(responderFor(r).backup)}</dd><dt>Family contact</dt><dd>${esc(r.family||'—')} <span class="note">(optional, no reply needed)</span></dd><dt>Direct alert</dt><dd>${ALERT_LABEL[r.alert]} · ${LANG[r.lang]}</dd><dt>Shelter</dt><dd>${esc(shelter(r))}</dd><dt>Priority</dt><dd>#${n} · score ${c.s} <span class="note">(hazard ${c.hz} × need ${c.nd}${r.phone==='none'?', +1 no phone':''} × difficulty ${r.diff} − support ${r.sup})</span></dd></dl>
 ${r.pin?`<p class="note" style="color:var(--o)">Moved up by officer: ${esc(r.pin)}</p>`:''}
-${S.bul.ok?`<h3>In ${esc(responderFor(r).name)}'s list</h3><div class="sms">${esc((responderMessage(r.purok).split(' | ').find(x=>x.includes(respectfulName(r)+' ('))||'').replace(/^.*?: (?=#)/,''))}</div>${r.alert!=='none'?`<h3>Direct alert · ${ALERT_LABEL[r.alert]}</h3><div class="sms">${esc(directAlert(r))}</div>`:''}`:''}
-${!S.sent?'':r.status==='rescue'?`<h3>Rescue</h3><div class="card">${!r.team||S.reas===r.id?`<p style="margin:0 0 .4rem;font-weight:700">${r.team?'Move to another team:':'No team yet. Assign one:'}</p><div class="row">${teamBtns(r)}${r.team?`<button data-reas="-1">Cancel</button>`:''}</div>`:`<div class="row">${teamUpdate(r)}<button data-reas="${r.id}">Change team</button></div><p class="note" style="margin:.4rem 0 0">Already assigned, so no one else will be sent unless you change the team.</p>`}</div>`
-:`<h3>Set status</h3><div class="big4">${['safe','evac','rescue','unreach'].map(k=>`<button data-set="${k}" aria-pressed="${r.status===k}" style="border-color:${STATUS[k][1]};${r.status===k?'background:'+STATUS[k][1]:'color:'+STATUS[k][1]}">${STATUS[k][0]}</button>`).join('')}</div>`}`},
+${S.bul.ok?`<section class="sect"><h3>In ${esc(responderFor(r).name)}'s list</h3><div class="sbox"><div class="sms">${esc(listEntry(r))}</div></div></section>${r.alert!=='none'?`<section class="sect"><h3>Direct alert · ${ALERT_LABEL[r.alert]}</h3><div class="sbox"><div class="sms">${esc(currentMessage('resident:'+r.id))}</div></div></section>`:''}`:''}
+${!S.sent?'':r.status==='rescue'?`<section class="sect"><h3>Rescue</h3><div class="sbox"><div class="card">${!r.team||S.reas===r.id?`<p style="margin:0 0 .4rem;font-weight:700">${r.team?'Move to another team:':'No team yet. Assign one:'}</p><div class="row">${teamBtns(r)}${r.team?`<button data-reas="-1">Cancel</button>`:''}</div>`:`<div class="row">${teamUpdate(r)}<button data-reas="${r.id}">Change team</button></div><p class="note" style="margin:.4rem 0 0">Already assigned, so no one else will be sent unless you change the team.</p>`}</div></div></section>`
+:`<section class="sect"><h3>Set status</h3><div class="sbox"><div class="big4">${['safe','evac','rescue','unreach'].map(k=>`<button data-set="${k}" aria-pressed="${r.status===k}" style="border-color:${STATUS[k][1]};${r.status===k?'background:'+STATUS[k][1]:'color:'+STATUS[k][1]}">${STATUS[k][0]}</button>`).join('')}</div></div></section>`}`},
 
 // Side sheet: list of people and the add-a-person form
 people:()=>`<p class="lead">People who can't receive or act on a warning alone. Registered with consent.</p>
@@ -507,9 +530,14 @@ document.addEventListener('click',e=>{
  if(b.id==='pin-no'){S.pinAsk=null;return render()}
  if(b.id==='pin-ok'){const w=$('why').value.trim();if(!w)return $('why').focus();const p=S.res[S.pinAsk];p.pin=w;S.pinAsk=null;log(`Override: ${p.name} moved to top. Reason: ${w}`);return render()}
  // Step 3: alerts go out only after the officer approves and confirms
+ if(b.dataset.edit){S.editing=b.dataset.edit;S.draft=currentMessage(S.editing);S.draftBase=originalMessage(S.editing);S.ask=false;render();$('msg').focus();return}
+ if(b.id==='msgsave'||b.id==='msgcancel'){const key=S.editing,text=S.draft.trim();if(b.id==='msgsave'){if(!text)return $('msg').focus();
+   if(text===S.draftBase){if(S.edits[key])log(`Message to ${messageName(key)} set back to the original`);delete S.edits[key]}else{S.edits[key]={text,base:S.draftBase};log(`Officer edited the message to ${messageName(key)}: ${text}`)}}
+  S.editing=null;render();document.querySelector(`[data-edit="${key}"]`).focus({preventScroll:true});return}
+ if(b.dataset.original){const key=b.dataset.original;delete S.edits[key];log(`Message to ${messageName(key)} set back to the original`);render();document.querySelector(`[data-edit="${key}"]`).focus({preventScroll:true});return}
  if(b.id==='asksend'){S.ask=true;return render()}
  if(b.id==='nosend'){S.ask=false;return render()}
- if(b.id==='send'){S.sent=true;S.ask=false;S.tA=Date.now();S.res.forEach(x=>x.status='wait');log(`Officer approved; responder lists and ${S.res.filter(x=>x.alert!=='none').length} direct alerts sent`);return render()}
+ if(b.id==='send'){if(S.editing||outdatedCount())return render();S.sent=true;S.ask=false;S.tA=Date.now();S.res.forEach(x=>x.status='wait');log(`Officer approved; responder lists and ${S.res.filter(x=>x.alert!=='none').length} direct alerts sent`);return render()}
  // Step 4: replies; plus Undo, Show score and Print list
  if(b.id==='rep'){S.rep=SAMPLE_REPLIES.map(([id,text])=>({id,text,done:false}));log(`${S.rep.length} replies received`);return render()}
  if(b.id==='undo'){undo();return render()}
@@ -527,7 +555,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const k=e.target.dataset.chk;if(k){S.bul.chk[k]=e.target.checked;document.querySelectorAll('[data-k]').forEach(i=>S.bul.f[i.dataset.k]=i.value);render()}});
 // Typing: keep what was typed when the page redraws
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='b-text')S.bul.text=t.value;if(t.id==='why')S.why=t.value;if(t.dataset.k)S.bul.f[t.dataset.k]=t.value;
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='b-text')S.bul.text=t.value;if(t.id==='why')S.why=t.value;if(t.id==='msg')S.draft=t.value;if(t.dataset.k)S.bul.f[t.dataset.k]=t.value;
  if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(p,p)}});
 // Saving a new person
 document.addEventListener('submit',e=>{if(e.target.id!=='add')return;e.preventDefault();const v=id=>$(id).value.trim(),z=+v('a-zone');
