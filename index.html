@@ -240,8 +240,8 @@ const autoAlert=(flags,phone)=>phone==='none'?'none':flags.some(f=>/Blind|Low vi
 // Rescue teams (separate from the responders) and the stages of a rescue
 const TEAMS=[{id:'A',crew:'Kagawad Tess + 2 tanods',kit:'Stretcher, carry chair'},{id:'B',crew:'3 fire volunteers',kit:'Rescue van, rope'},{id:'C',crew:'2 barangay volunteers + BHW nurse',kit:'Flashlights, first aid'}];
 const TEAM_STAGE={assigned:'Assigned',enroute:'On the way',arrived:'Arrived'};
-// Next stage of a rescue: [stage, button the officer presses, made-up message from the team]
-const NEXT_STAGE={assigned:['enroute','Mark as on the way','On our way.'],enroute:['arrived','Mark as arrived','We have arrived.'],arrived:['done','Mark as evacuated','We are at the shelter now.']};
+// Next stage of a rescue: [stage, button the officer presses, word the team replies with]. Words, not numbers: responders already use 1 = safe and 2 = needs rescue
+const NEXT_STAGE={assigned:['enroute','Mark as on the way','OTW'],enroute:['arrived','Mark as arrived','DITO'],arrived:['done','Mark as evacuated','SHELTER']};
 // Made-up bulletin and replies used to play through the demo
 const SAMPLE_BULLETIN='SAMPLE BULLETIN (made up, for demo)\nTropical Cyclone Wind Signal No. 3 is raised over Benguet including Baguio City.\nHeavy to intense rainfall of 100-200 mm is expected within 24 hours.\nRain-induced landslides and flash floods are likely in mountainous areas.\nLandfall is expected at 6:00 PM.';
 const SAMPLE_REPLIES=[[1,'Nena 2'],[0,'Corazon: di makalabas, kasapulan ti tulong'],[4,'Rosa: nasayaat, adda kami ditoy evacuation center kadua ni Mila'],[6,'Ana 1'],[5,'Tomas 1'],[3,'Carmen ok na, nasa bahay ng anak'],[7,'Jun 2'],[8,'Lito 1']];
@@ -362,13 +362,17 @@ function askEnd(){S.sheet=null;S.endAsk=true;render();scrollTo(0,$('ban').getBou
 const underWay=r=>r.active&&(r.stage!=='assigned'||r.msgReady);
 // Everyone a team still has to rescue: the rescue under way first, then the most urgent
 const teamLine=id=>S.res.filter(r=>r.team===id&&r.status==='rescue'&&r.stage!=='done').sort((a,b)=>underWay(b)-underWay(a)||rankOf(a)-rankOf(b));
-const teamMessage=r=>r.stage==='arrived'&&r.id===NOT_HOME_ID&&!r.triedBy?'No one is at the house.':NEXT_STAGE[r.stage][2];
+const nobodyHome=r=>r.stage==='arrived'&&r.id===NOT_HOME_ID&&!r.triedBy;
+// The team's reply, such as "Corazon OTW"
+const teamMessage=r=>r.name.split(' ')[0]+' '+(nobodyHome(r)?'WALA':NEXT_STAGE[r.stage][2]);
+// The SMS a team gets when a rescue starts, with the words to reply with (draft wording)
+const teamOrder=r=>`INGAT BARANGAI: Team ${r.team}, ${r.esc>=3?'puntahan':'sunduin'} si ${respectfulName(r)} (${r.purok}, ${r.home}). Dalhin: ${r.bring||'—'}. Ihatid sa ${shelter(r).replace(/ \(.*/,'')}. Sumagot: ${r.name.split(' ')[0]} at OTW kapag papunta na, DITO kapag nakarating na, SHELTER kapag naihatid na, WALA kapag walang tao sa bahay.`;
 const stageText=r=>r.active?TEAM_STAGE[r.stage]:'Next in line';
 // Forgets a team message that was shown or still on its way
-function clearMessage(r){r.msgReady=false;r.waiting=false;r.waitId++}
+function clearMessage(r){r.reminded=false;r.msgReady=false;r.waiting=false;r.waitId++}
 // Each team does one rescue at a time: starts the next one when the team is free, and waits for its message
 function updateTeams(){S.res.forEach(r=>{if(r.active&&!(r.team&&r.status==='rescue')){r.active=false;clearMessage(r)}});
- TEAMS.forEach(t=>{const line=teamLine(t.id),first=line[0];if(!first)return;line.slice(1).forEach(r=>{if(r.active){r.active=false;clearMessage(r)}});first.active=true;if(!first.msgReady&&!first.waiting)waitForTeam(first)});
+ TEAMS.forEach(t=>{const line=teamLine(t.id),first=line[0];if(!first)return;line.slice(1).forEach(r=>{if(r.active){r.active=false;clearMessage(r)}});if(!first.active){first.active=true;log(`SMS sent to Team ${t.id} about ${first.name}`)}if(!first.msgReady&&!first.waiting)waitForTeam(first)});
  const jun=S.res[NOT_HOME_ID];if(jun.status==='notfound'&&!jun.msgReady&&!jun.waiting)waitForShelter(jun)}
 // DEMO: the shelter's message about the person who was not at home
 function waitForShelter(r){const session=S,id=++r.waitId;r.waiting=true;
@@ -400,11 +404,14 @@ const teamBtns=r=>TEAMS.filter(t=>t.id!==r.team).map(t=>{const n=teamLine(t.id).
 /* a reply is settled once decided and, if it needs rescue, a team is assigned */
 const settled=p=>p.done&&!(S.res[p.id].status==='rescue'&&!S.res[p.id].team);
 /* the team's latest (simulated) message with the button that confirms it */
-function teamUpdate(r,forId){const label=NEXT_STAGE[r.stage][1],message=teamMessage(r),target=forId?`data-for="${r.id}"`:'',empty=r.msgReady&&message.startsWith('No one'),
+function teamUpdate(r,forId){const label=NEXT_STAGE[r.stage][1],message=teamMessage(r),target=forId?`data-for="${r.id}"`:'',empty=r.msgReady&&nobodyHome(r),
+  order=!forId||r.stage==='assigned'?`<div class="sms" style="width:100%"><span class="note">SMS sent to Team ${r.team} (simulated)</span><br>${esc(teamOrder(r))}</div>`:'', /* on the card only until the team is on its way; always in Details */
   notHome=r.stage==='arrived'?`<button ${empty?'class="pri"':''} data-nothome ${target}>Not at home</button>`:'';
- if(!r.active){const line=teamLine(r.team);return `<div class="sms" style="width:100%"><span class="note">Next in line for Team ${r.team}</span><br><b>Team ${r.team} is with ${esc(line[0].name)} first.</b></div>`}
- if(!r.msgReady)return `<div class="sms" style="width:100%"><span class="note">Team ${r.team} (simulated)</span><br><b class="waiting">Waiting for Team ${r.team} to reply…</b></div><button data-stage ${target}>They called: ${label.toLowerCase()}</button>${notHome}`;
- return `<div class="sms" style="width:100%"><span class="note">Message from Team ${r.team} (simulated)</span><br><b>“${message}”</b></div>${empty?notHome:''}<button ${empty?'':'class="pri"'} data-stage ${target}>${label}</button>${empty?'':notHome}`}
+ if(!r.active){const line=teamLine(r.team);return `<div class="sms" style="width:100%"><span class="note">Next in line for Team ${r.team}</span><br><b>Team ${r.team} is with ${esc(line[0].name)} first.</b><br>It gets the SMS about ${esc(r.name.split(' ')[0])} after that.</div>`}
+ if(!r.msgReady)return `${order}<div class="sms" style="width:100%"><span class="note">Team ${r.team} (simulated)${r.reminded?' · Reminder sent':''}</span><br><b class="waiting">Waiting for Team ${r.team} to reply…</b></div><button data-stage ${target}>They called: ${label.toLowerCase()}</button>${notHome}`;
+ return `${order}<div class="sms" style="width:100%"><span class="note">Message from Team ${r.team} (simulated)</span><br><b>“${message}”</b></div>${empty?notHome:''}<button ${empty?'':'class="pri"'} data-stage ${target}>${label}</button>${empty?'':notHome}`}
+/* after 90 minutes without word the officer can send a team to check */
+const checkPrompt=r=>r.status==='unreach'&&r.esc>=3?`<b style="width:100%">No word after 90 minutes. Send a team to check?</b>${teamBtns(r)}<span style="width:100%">Or, if you heard from them:</span>`:'';
 /* who to ask when the team found nobody at home */
 function whereToCheck(r){const asked=r.id===NOT_HOME_ID&&(r.waiting||r.msgReady);
  return `<div class="sms" style="width:100%"><b>Ask where they are:</b><br>Shelter: ${esc(shelter(r))}<br>Responder: ${esc(responderFor(r).name)}${r.family?`<br>Family: ${esc(r.family)}`:''}</div>
@@ -412,7 +419,7 @@ ${asked?`<div class="sms" style="width:100%"><span class="note">${r.msgReady?'Me
 /* next action for one person, shown on their card in step 5 */
 function nextActions(r){if(isSafe(r))return '';
  if(r.status==='rescue')return r.team?teamUpdate(r,true):`<b style="width:100%">Assign a rescue team:</b>${teamBtns(r)}`;
- return (r.status==='notfound'?whereToCheck(r):'')+['safe','evac','rescue'].map(k=>`<button data-set="${k}" data-for="${r.id}" style="border:2px solid ${STATUS[k][1]};color:${STATUS[k][1]}">${STATUS[k][0]}</button>`).join('')}
+ return (r.status==='notfound'?whereToCheck(r):checkPrompt(r))+['safe','evac','rescue'].map(k=>`<button data-set="${k}" data-for="${r.id}" style="border:2px solid ${STATUS[k][1]};color:${STATUS[k][1]}">${STATUS[k][0]}</button>`).join('')}
 
 /* plain-language reasons for a person's place in the list; the score itself is behind "Show score" */
 function reasons(r){const kind={'Purok 3':' landslide risk','Purok 2':' flood risk'}[r.purok]||' risk area';return [ZONE[r.zone]+kind,...r.flags,r.phone==='none'?'No phone':'',r.diff>=3?'Hard to reach':''].filter(Boolean).join(' · ')}
@@ -472,7 +479,7 @@ ${p.done&&!settled(p)?`<div class="row" style="margin-top:.5rem">${nextActions(r
 status:()=>!S.sent?blocked('Send the alerts first.','notify'):(()=>{const O=['rescue','notfound','unreach','wait','evac','safe'],L=S.res.filter(r=>S.filt==='all'||r.status===S.filt).sort((a,b)=>O.indexOf(a.status)-O.indexOf(b.status));
 return `${S.finished&&!whatIsLeft('status')?`<div class="finish" role="status"><b style="color:var(--g);font-size:1.15rem">✓ Everyone is safe or evacuated. Response complete.</b><div class="note">Started ${esc(S.started)} · finished ${esc(S.finished)}. Every decision is in the activity log.</div><button data-open="log" style="margin-top:.6rem">View activity log</button></div>`:''}<p class="lead">Mark everyone “Safe at home” or “Evacuated”. With no update, a person is passed on every 30 minutes: responder, backup, then a rescue team.</p>
 <div class="row sp"><span class="note">Time since alerts (simulated): <b>${S.sim} of 120 min</b></span><button id="tick">Demo: skip 30 minutes</button></div><div class="clock"><i style="width:${S.sim/120*100}%"></i></div>
-<section class="sect"><h3>People (${S.res.length})</h3><div class="sbox">${S.filt==='all'?'':`<div class="row sp" style="margin-bottom:.6rem"><b>Showing only: ${STATUS[S.filt][0]} (${L.length})</b><button data-f="all">Show everyone</button></div>`}<div class="stack">${L.map(r=>`<div class="card" style="border-left:6px solid ${STATUS[r.status][1]}"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="pill" style="background:${STATUS[r.status][1]}">${STATUS[r.status][0]}</span></div><div class="note">${esc(r.purok)}, ${esc(r.home)} · ${r.team?(r.stage==='done'?`Rescued by Team ${r.team}`:`<b style="color:var(--r)">Team ${r.team}: ${stageText(r)}</b>`):r.status==='notfound'?`<b style="color:var(--v)">Not at home when Team ${r.triedBy} arrived</b>`:r.esc?`Passed to ${['','responder','backup responder','rescue team'][r.esc]}`:`Responder: ${esc(responderFor(r).name)}`}</div><div class="row" style="margin-top:.5rem">${nextActions(r)}<button data-person="${r.id}" aria-label="Details for ${esc(r.name)}">Details</button></div></div>`).join('')||'<p class="note">No one in this group.</p>'}</div>
+<section class="sect"><h3>People (${S.res.length})</h3><div class="sbox">${S.filt==='all'?'':`<div class="row sp" style="margin-bottom:.6rem"><b>Showing only: ${STATUS[S.filt][0]} (${L.length})</b><button data-f="all">Show everyone</button></div>`}<div class="stack">${L.map(r=>`<div class="card" style="border-left:6px solid ${STATUS[r.status][1]}"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="pill" style="background:${STATUS[r.status][1]}">${STATUS[r.status][0]}</span></div><div class="note">${esc(r.purok)}, ${esc(r.home)} · ${r.team?(r.stage==='done'?`Rescued by Team ${r.team}`:`<b style="color:var(--r)">Team ${r.team}: ${stageText(r)}</b>`):r.status==='notfound'?`<b style="color:var(--v)">Not at home when Team ${r.triedBy} arrived</b>`:r.status==='wait'?`No report yet from ${esc(responderFor(r).name)}`:r.status==='unreach'&&r.esc?`Passed to ${['',`responder: ${esc(responderFor(r).name)}`,`backup: ${esc(responderFor(r).backup)}`,'rescue team'][r.esc]}`:`Responder: ${esc(responderFor(r).name)}`}</div><div class="row" style="margin-top:.5rem">${nextActions(r)}<button data-person="${r.id}" aria-label="Details for ${esc(r.name)}">Details</button></div></div>`).join('')||'<p class="note">No one in this group.</p>'}</div>
 <div class="filters" role="group" aria-label="Filter by status">${[['all','All',S.res.length],...O.map(k=>[k,STATUS[k][0],S.res.filter(r=>r.status===k).length])].map(([k,t,n])=>`<button data-f="${k}" aria-pressed="${S.filt===k}">${t} (${n})</button>`).join('')}</div></div></section>
 <section class="sect"><h3>Rescue teams (${TEAMS.length})</h3><div class="sbox"><div class="stack">${TEAMS.map(t=>{const st=teamLine(t.id);return`<div class="card"><div class="row sp"><span class="name">Team ${t.id}</span><span class="pill" style="background:${st.length?'var(--r)':'var(--g)'}">${st.length?'Busy':'Free'}</span></div><div class="note">${esc(t.crew)} · ${esc(t.kit)}</div>${st.length?`<ol style="margin:.4rem 0 0;padding-left:1.2rem">${st.map(r=>`<li><b>${esc(r.name)}</b> · ${stageText(r)}</li>`).join('')}</ol>`:''}</div>`}).join('')}</div></div></section>`})(),
 
@@ -484,7 +491,7 @@ ${r.pin?`<p class="note" style="color:var(--o)">Moved up by officer: ${esc(r.pin
 ${S.bul.ok?`<section class="sect"><h3>In ${esc(responderFor(r).name)}'s list</h3><div class="sbox"><div class="sms">${esc(listEntry(r))}</div></div></section>${r.alert!=='none'?`<section class="sect"><h3>Direct alert · ${ALERT_LABEL[r.alert]}</h3><div class="sbox"><div class="sms">${esc(currentMessage('resident:'+r.id))}</div></div></section>`:''}`:''}
 ${!S.sent?'':r.status==='rescue'?`<section class="sect"><h3>Rescue</h3><div class="sbox"><div class="card">${!r.team||S.reas===r.id?`<p style="margin:0 0 .4rem;font-weight:700">${r.team?'Move to another team:':'No team yet. Assign one:'}</p><div class="row">${teamBtns(r)}${r.team?`<button data-reas="-1">Cancel</button>`:''}</div>`:`<div class="row">${teamUpdate(r)}<button data-reas="${r.id}">Change team</button></div><p class="note" style="margin:.4rem 0 0">Already assigned, so no one else will be sent unless you change the team.</p>`}</div></div></section>`
 :r.status==='notfound'?`<section class="sect"><h3>Not found</h3><div class="sbox"><p class="note" style="margin-top:0">Not at home when Team ${r.triedBy} arrived.</p><div class="row">${nextActions(r)}</div></div></section>`
-:`<section class="sect"><h3>Set status</h3><div class="sbox"><div class="big4">${['safe','evac','rescue','unreach'].map(k=>`<button data-set="${k}" aria-pressed="${r.status===k}" style="border-color:${STATUS[k][1]};${r.status===k?'background:'+STATUS[k][1]:'color:'+STATUS[k][1]}">${STATUS[k][0]}</button>`).join('')}</div></div></section>`}`},
+:`<section class="sect"><h3>Set status</h3><div class="sbox">${checkPrompt(r)?`<div class="row">${checkPrompt(r)}</div>`:''}<div class="big4">${['safe','evac','rescue','unreach'].map(k=>`<button data-set="${k}" aria-pressed="${r.status===k}" style="border-color:${STATUS[k][1]};${r.status===k?'background:'+STATUS[k][1]:'color:'+STATUS[k][1]}">${STATUS[k][0]}</button>`).join('')}</div></div></section>`}`},
 
 // Side sheet: list of people and the add-a-person form
 people:()=>`<p class="lead">People who can't receive or act on a warning alone. Registered with consent.</p>
@@ -623,12 +630,12 @@ document.addEventListener('click',e=>{
  if(b.id==='twcancel')return $('teamwarn').close();
  if(b.dataset.team&&!b.hasAttribute('data-sure')&&warnBusyTeam(r,b.dataset.team))return;
  if(b.dataset.team){if($('teamwarn').open){$('teamwarn').close();if(teamLine(b.dataset.team).length)log(`Officer chose Team ${b.dataset.team} although another team was free`)}
-  const u=takeSnapshot(),old=r.team;r.team=b.dataset.team;r.stage='assigned';r.active=false;clearMessage(r);r.tA=now().slice(0,5);S.reas=null;log(old?`${r.name}: moved from Team ${old} to Team ${r.team}`:`Team ${r.team} assigned to ${r.name} (${r.purok}, ${r.home})`);offerUndo(u,`Team ${r.team} assigned to ${r.name}`);return render()}
+  const u=takeSnapshot(),old=r.team;if(r.status!=='rescue')setStatus(r,'rescue','no word after 90 minutes, team sent to check');r.team=b.dataset.team;r.stage='assigned';r.active=false;clearMessage(r);r.tA=now().slice(0,5);S.reas=null;log(old?`${r.name}: moved from Team ${old} to Team ${r.team}`:`Team ${r.team} assigned to ${r.name} (${r.purok}, ${r.home})`);offerUndo(u,`Team ${r.team} assigned to ${r.name}`);return render()}
  if(b.dataset.reas){S.reas=+b.dataset.reas<0?null:+b.dataset.reas;return render()}
  if(b.hasAttribute('data-nothome')){if(!r.active||r.stage!=='arrived')return;const u=takeSnapshot(),t=r.team;setStatus(r,'notfound','not at home when Team '+t+' arrived');offerUndo(u,statusText(r));return render()}
  if(b.hasAttribute('data-stage')){if(!r.active)return;const u=takeSnapshot(),n=NEXT_STAGE[r.stage][0],how=r.msgReady?'':' (team called)';if(n==='done')setStatus(r,'evac','rescued by Team '+r.team+how);else{r.stage=n;clearMessage(r);log(`Team ${r.team}: ${TEAM_STAGE[n]} for ${r.name}${how}`)}offerUndo(u,n==='done'?statusText(r):`Team ${r.team} for ${r.name}: ${TEAM_STAGE[n]}`);return render()}
  if(b.dataset.set){const u=takeSnapshot();setStatus(r,b.dataset.set,'set by officer');offerUndo(u,statusText(r));return render()}
- if(b.id==='tick'){S.undo=null;S.sim=Math.min(120,S.sim+30);S.res.filter(x=>x.status==='wait'||x.status==='unreach').forEach(x=>{x.esc=Math.min(3,x.esc+1);if(x.status==='wait')x.status='unreach';log(`No update about ${x.name}: passed to ${['','responder','backup responder','rescue team'][x.esc]}`)});return render()}
+ if(b.id==='tick'){S.undo=null;S.res.filter(x=>x.active&&x.waiting).forEach(x=>{x.reminded=true;log(`Reminder sent to Team ${x.team} about ${x.name}`)});S.sim=Math.min(120,S.sim+30);S.res.filter(x=>x.status==='wait'||x.status==='unreach').forEach(x=>{x.esc=Math.min(3,x.esc+1);if(x.status==='wait')x.status='unreach';log(`No update about ${x.name}: passed to ${['','responder','backup responder','rescue team'][x.esc]}`)});return render()}
 });
 document.addEventListener('change',e=>{const k=e.target.dataset.chk;if(k){S.bul.chk[k]=e.target.checked;document.querySelectorAll('[data-k]').forEach(i=>S.bul.f[i.dataset.k]=i.value);render()}});
 // Typing: keep what was typed when the page redraws
