@@ -293,7 +293,8 @@ function queue(){return [...S.res].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||score(b)
 const rankOf=r=>queue().indexOf(r)+1;
 // Colours for the numbers on the map and in the lists
 const scoreColour=s=>s>=18?'var(--r)':s>=9?'var(--o)':'var(--gr)';
-const personColour=r=>r.status?STATUS[r.status][1]:scoreColour(score(r).s);
+const priorityColour=r=>scoreColour(score(r).s);
+const personColour=r=>r.status?STATUS[r.status][1]:priorityColour(r);
 // Chooses the shelter: the hall with a ramp and generator for those who need it
 function shelter(r){return r.flags.some(f=>/oxygen|Dialysis|Wheelchair|walk|Bedridden/.test(f))?'Barangay Hall (ramp, generator)':'Sample Elementary School'}
 
@@ -352,8 +353,8 @@ const messageName=key=>{const [kind,id]=key.split(':');return kind==='responder'
 const messageLang=key=>{const [kind,id]=key.split(':');return LANG_TAG[kind==='responder'?RESPONDERS[id].lang:byId(id).lang]};
 // One person's part of their responder's list (the whole message if the officer rewrote it); empty if it never went out
 function listEntry(r){if(S.sent&&!wasTold(r))return '';const text=currentMessage('responder:'+r.purok);return text.split('\n\n').find(x=>x.replace(/^#\d+ /,'').startsWith(respectfulName(r)+'\n'))||text}
-// Context for editing: number, name, state and why they are in that place; tapping a row opens the person's details
-const whyList=(people,detail)=>`<ul class="list why">${people.map(r=>`<li><button data-person="${r.id}"><span class="num" style="background:${personColour(r)}">${rankOf(r)}</span><span><b>${esc(r.name)}, ${r.age}</b>${r.status?` · ${STATUS[r.status][0]}`:''}<small>${esc(reasons(r))}${r.pin?` · Moved up by officer: ${esc(r.pin)}`:''}${detail?`<br>${esc(r.access)} Bring: ${esc(r.bring||'—')}`:''}</small></span></button></li>`).join('')}</ul>`;
+// Who goes first and why: always in priority colours. The state is added once there is news (not while everyone is just waiting); tapping a row opens the person's details
+const whyList=(people,detail)=>`<ul class="list why">${people.map(r=>`<li><button data-person="${r.id}"><span class="num" style="background:${priorityColour(r)}">${rankOf(r)}</span><span><b>${esc(r.name)}, ${r.age}</b>${r.status&&r.status!=='wait'?` · ${STATUS[r.status][0]}`:''}<small>${esc(reasons(r))}${r.pin?` · Moved up by officer: ${esc(r.pin)}`:''}${detail?`<br>${esc(r.access)} Bring: ${esc(r.bring||'—')}`:''}</small></span></button></li>`).join('')}</ul>`;
 const peopleInMessage=key=>{const [kind,id]=key.split(':');return kind==='responder'?responderPeople(id).map(([,r])=>r):[byId(id)]};
 // A message with its Edit button, or the text box while it is being edited
 // After sending, a message that no longer matches shows its new version for the officer to approve
@@ -480,14 +481,14 @@ function printLog(){$('print').innerHTML=`<h1>Activity log · Brgy. Sample</h1><
  document.body.classList.add('printing');window.print()}
 // Message shown when an earlier step is not finished yet
 function blocked(t,to){return `<div class="card"><p style="margin:0 0 .6rem">${t}</p><button class="pri" data-open="${to}">Go to ${TITLE[to]}</button></div>`}
-// Draws the made-up map with one numbered pin per person
-function map(){const rk=new Map(queue().map((r,i)=>[r.id,i+1]));return `<svg class="map" viewBox="0 0 640 360" width="100%" role="group" aria-label="Map of Brgy. Sample with numbered homes, numbered by priority" style="display:block;border-radius:12px">
+// Draws the made-up map with one numbered pin per person: priority colours in step 2, state colours elsewhere
+function map(){const colour=S.started&&S.step==='rank'?priorityColour:personColour,rk=new Map(queue().map((r,i)=>[r.id,i+1]));return `<svg class="map" viewBox="0 0 640 360" width="100%" role="group" aria-label="Map of Brgy. Sample with numbered homes, numbered by priority" style="display:block;border-radius:12px">
 <rect width="640" height="360" fill="#eef1ee"/><path d="M0 0H320L262 160L0 192Z" fill="#d93636" opacity=".13"/><path d="M320 0H400L362 262L182 292L0 272V192L262 160Z" fill="#df6a12" opacity=".12"/>
 <path d="M332 0C300 120 262 210 222 360" fill="none" stroke="#2563c9" stroke-width="7" opacity=".45"/>
 <path d="M0 340C200 305 400 262 640 182" fill="none" stroke="#8a948f" stroke-width="12" opacity=".7"/><path d="M0 340C200 305 400 262 640 182" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/>
 <g font-family="Atkinson Hyperlegible,sans-serif" font-size="17" font-weight="700" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:5px"><text x="14" y="26">Purok 3 · high landslide risk</text><text x="14" y="258">Purok 2 · creek</text><text x="440" y="30">Purok 1 · low risk</text><text x="120" y="352" font-weight="400" font-size="15">Sample Road</text></g>
 <g><rect x="503" y="238" width="34" height="26" rx="3" fill="#1f3d2f"/><text x="520" y="285" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:4px">Barangay Hall</text><rect x="574" y="300" width="34" height="26" rx="3" fill="#1f3d2f"/><text x="591" y="346" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:4px">School</text></g>
-${S.res.map(r=>`<g data-person="${r.id}" role="button" tabindex="0" aria-label="#${rk.get(r.id)} ${esc(r.name)}" style="cursor:pointer"><circle cx="${r.x}" cy="${r.y}" r="16" fill="${personColour(r)}" stroke="#fff" stroke-width="3"/><text x="${r.x}" y="${r.y+6}" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${rk.get(r.id)}</text>${r.team&&r.stage!=='done'?`<text x="${r.x+19}" y="${r.y-12}" font-family="sans-serif" font-size="15" font-weight="700" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:4px">${r.team}</text>`:''}</g>`).join('')}</svg>`}
+${S.res.map(r=>`<g data-person="${r.id}" role="button" tabindex="0" aria-label="#${rk.get(r.id)} ${esc(r.name)}" style="cursor:pointer"><circle cx="${r.x}" cy="${r.y}" r="16" fill="${colour(r)}" stroke="#fff" stroke-width="3"/><text x="${r.x}" y="${r.y+6}" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${rk.get(r.id)}</text>${r.team&&r.stage!=='done'?`<text x="${r.x+19}" y="${r.y-12}" font-family="sans-serif" font-size="15" font-weight="700" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:4px">${r.team}</text>`:''}</g>`).join('')}</svg>`}
 
 // The form for adding or editing a person. S.form.v keeps what was typed, so nothing is lost when the page redraws
 const FORM_TITLES=['','Lola','Lolo','Tita','Tito'];
