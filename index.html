@@ -191,11 +191,17 @@ body.printing #print{display:block;color:#000;font-size:8.8pt;line-height:1.25}
 <div id="shell"><div class="scrim" data-close></div><aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle"><div class="shead"><h2 id="stitle"></h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="sbody" id="sbody"></div></aside></div>
 <script>
 {
-const PHL={none:'No phone',keypad:'Keypad phone',shared:'Shared phone',smartphone:'Smartphone'};
+
+/* ========== DATA (everything here is made up) ========== */
+// Labels shown on screen; colours are CSS variables from the top of the file
+const PHONE_LABEL={none:'No phone',keypad:'Keypad phone',shared:'Shared phone',smartphone:'Smartphone'};
 const LANG={il:'Ilocano',tl:'Tagalog'};
-const ST={wait:['Waiting','var(--gr)'],unreach:['No answer','var(--o)'],rescue:['Needs rescue','var(--r)'],evac:['Evacuated','var(--b)'],safe:['Safe at home','var(--g)']};
+// Each status: [label, colour]
+const STATUS={wait:['Waiting','var(--gr)'],unreach:['No answer','var(--o)'],rescue:['Needs rescue','var(--r)'],evac:['Evacuated','var(--b)'],safe:['Safe at home','var(--g)']};
 const ZONE=['','Low','Moderate','High'];
-const BASE=[
+// The 10 made-up residents. Column order:
+// name, age, needs, phone, language, family contact, how to tell them, direct alert, hazard zone (1-3), need, difficulty, support, purok, home, access, what to bring, map x, map y
+const SAMPLE_PEOPLE=[
  ['Corazon Dela Cruz',82,['Cannot walk unaided','Lives alone'],'none','il','Paolo (grandson)','Speak slowly in Ilocano. She cannot walk: bring the carry chair.','none',3,3,3,0,'Purok 3','House 12, below the chapel steps','62 steps down from Sample Road. No vehicle access.','Carry chair',110,95],
  ['Nena Bautista',70,['Bedridden','Carer is 78'],'shared','il','Andres (husband)','Talk to her husband Andres first; he shares the phone.','sms',3,3,3,1,'Purok 3','Green house beside the water tank','Narrow footpath on the slope. Needs 4 people.','Stretcher',175,58],
  ['Ernesto Ramos',76,['Needs power for oxygen'],'keypad','tl','Liza (daughter)','Check his oxygen tank before you move him.','sms',2,3,2,1,'Purok 1','Row house 4, 2nd floor, near the sari-sari store','Vehicle reaches the door. Stairs inside.','Portable oxygen tank',440,305],
@@ -206,146 +212,204 @@ const BASE=[
  ['Jun Castillo',45,['Wheelchair user'],'smartphone','tl','Bong (brother)','Ask before pushing his wheelchair.','sms',1,2,2,1,'Purok 1','Corner house on Sample Road, ground floor','Ramp at the front. Wheelchair needs a van.','Van',370,330],
  ['Lito Garcia',58,['Dialysis 3x a week'],'keypad','il','Gina (wife)','Bring his dialysis schedule and medicines.','sms',1,2,1,1,'Purok 2','Near the chapel, white fence','Vehicle reaches the gate.','Medicines',345,150],
  ['Pedro Reyes',39,['Deaf','Lives alone'],'none','tl','Nora (mother)','Deaf: use a flashlight at the window; write it down.','none',1,1,1,0,'Purok 1','Behind the elementary school','Back gate of the school.','Flashlight, notepad',605,228]];
-const RESP={'Purok 1':{name:'Tanod Ben',backup:'BHW Liza',lang:'tl'},'Purok 2':{name:'BHW Joy',backup:'Tanod Rico',lang:'tl'},'Purok 3':{name:'Tanod Ely',backup:'Kagawad Tess',lang:'il'}};
-const ALERT={voice:'Voice call',sms:'SMS',none:'None (no own phone)'};
+// One barangay responder and one backup per purok
+const RESPONDERS={'Purok 1':{name:'Tanod Ben',backup:'BHW Liza',lang:'tl'},'Purok 2':{name:'BHW Joy',backup:'Tanod Rico',lang:'tl'},'Purok 3':{name:'Tanod Ely',backup:'Kagawad Tess',lang:'il'}};
+const ALERT_LABEL={voice:'Voice call',sms:'SMS',none:'None (no own phone)'};
+// Picks the direct-alert format from a person's needs and phone
 const autoAlert=(flags,phone)=>phone==='none'?'none':flags.some(f=>/Blind|Low vision|Cannot read|Memory/.test(f))?'voice':'sms';
+// Rescue teams (separate from the responders) and the stages of a rescue
 const TEAMS=[{id:'A',crew:'Kagawad Tess + 2 tanods',kit:'Stretcher, carry chair'},{id:'B',crew:'3 fire volunteers',kit:'Rescue van, rope'},{id:'C',crew:'2 barangay volunteers + BHW nurse',kit:'Flashlights, first aid'}];
-const STAGE={assigned:'Assigned',enroute:'On the way',arrived:'Arrived'};
-const NSTAGE={assigned:['enroute','Team is on the way'],enroute:['arrived','Team has arrived'],arrived:['done','Rescued: now evacuated']};
-const BUL='SAMPLE BULLETIN (made up, for demo)\nTropical Cyclone Wind Signal No. 3 is raised over Benguet including Baguio City.\nHeavy to intense rainfall of 100-200 mm is expected within 24 hours.\nRain-induced landslides and flash floods are likely in mountainous areas.\nLandfall is expected at 6:00 PM.';
-const REPLIES=[[1,'Nena 2'],[0,'Corazon: di makalabas, kasapulan ti tulong'],[4,'Rosa: nasayaat, adda kami ditoy evacuation center kadua ni Mila'],[6,'Ana 1'],[5,'Tomas 1'],[3,'Carmen ok na, nasa bahay ng anak'],[7,'Jun 2'],[8,'Lito 1']];
-const URG=['tulong','saklolo','gumuho','di makalabas','saan a makaruar','danum','tubig',' baha ',' layus ','oxygen',' help ','2'],SAFE=['1','ligtas','nasayaat',' ok ','ayos'],EVAC=['evacuation','evac','center','centre','sentro'];
-const FL={level:'Signal number',area:'Area',rain:'Rainfall',hazard:'Hazards',time:'Landfall',by:'Leave home by'};
+const TEAM_STAGE={assigned:'Assigned',enroute:'On the way',arrived:'Arrived'};
+const NEXT_STAGE={assigned:['enroute','Team is on the way'],enroute:['arrived','Team has arrived'],arrived:['done','Rescued: now evacuated']};
+// Made-up bulletin and replies used to play through the demo
+const SAMPLE_BULLETIN='SAMPLE BULLETIN (made up, for demo)\nTropical Cyclone Wind Signal No. 3 is raised over Benguet including Baguio City.\nHeavy to intense rainfall of 100-200 mm is expected within 24 hours.\nRain-induced landslides and flash floods are likely in mountainous areas.\nLandfall is expected at 6:00 PM.';
+const SAMPLE_REPLIES=[[1,'Nena 2'],[0,'Corazon: di makalabas, kasapulan ti tulong'],[4,'Rosa: nasayaat, adda kami ditoy evacuation center kadua ni Mila'],[6,'Ana 1'],[5,'Tomas 1'],[3,'Carmen ok na, nasa bahay ng anak'],[7,'Jun 2'],[8,'Lito 1']];
+// Words the demo looks for in replies (used by AI job 3). "1" means safe, "2" means needs rescue
+const URGENT_WORDS=['tulong','saklolo','gumuho','di makalabas','saan a makaruar','danum','tubig',' baha ',' layus ','oxygen',' help ','2'],SAFE_WORDS=['1','ligtas','nasayaat',' ok ','ayos'],EVAC_WORDS=['evacuation','evac','center','centre','sentro'];
+// Names of the bulletin fields, the five steps and the screen titles
+const FIELD_LABEL={level:'Signal number',area:'Area',rain:'Rainfall',hazard:'Hazards',time:'Landfall',by:'Leave home by'};
 const STEPS=['bulletin','rank','notify','replies','status'];
 const TITLE={bulletin:'Check bulletin',rank:'Who goes first',notify:'Send alerts',replies:'Replies',status:'Everyone safe?',people:'List of people',log:'Activity log',settings:'Settings'};
+
+/* ========== STATE AND SMALL HELPERS ========== */
+// S holds everything about the current response (S.res = residents, S.bul = bulletin, S.rep = replies)
 let S,lastFocus=null,lastKey=null;
+// $ finds an element by id; esc makes text safe to put in HTML; now and dur format times
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const dur=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+' min '+(s%60)+' s'};
-function fresh(){S={started:null,step:'bulletin',ranked:false,finished:false,endAsk:false,undo:null,score:false,why:'',res:BASE.map((a,i)=>({id:i,name:a[0],age:a[1],flags:a[2],phone:a[3],lang:a[4],family:a[5],tell:a[6],alert:a[7],zone:a[8],need:a[9],diff:a[10],sup:a[11],purok:a[12],home:a[13],access:a[14],bring:a[15],x:a[16],y:a[17],status:null,esc:0,pin:null,team:null,stage:null,tA:null})),bul:{text:BUL,f:null,chk:{},ok:false},t0:null,tA:null,sent:false,ask:false,rep:[],log:[],sim:0,filt:'all',sheet:null,pid:null,pinAsk:null,reas:null,adding:false,q:''}}
+// Resets the demo to its starting state
+function fresh(){S={started:null,step:'bulletin',ranked:false,finished:false,endAsk:false,undo:null,score:false,why:'',res:SAMPLE_PEOPLE.map((a,i)=>({id:i,name:a[0],age:a[1],flags:a[2],phone:a[3],lang:a[4],family:a[5],tell:a[6],alert:a[7],zone:a[8],need:a[9],diff:a[10],sup:a[11],purok:a[12],home:a[13],access:a[14],bring:a[15],x:a[16],y:a[17],status:null,esc:0,pin:null,team:null,stage:null,tA:null})),bul:{text:SAMPLE_BULLETIN,f:null,chk:{},ok:false},t0:null,tA:null,sent:false,ask:false,rep:[],log:[],sim:0,filt:'all',sheet:null,pid:null,pinAsk:null,reas:null,adding:false,q:''}}
+// Adds a line to the activity log
 function log(t){S.log.unshift([now(),t])}
-function sev(){const f=S.bul.f;return f&&S.bul.ok?Math.min(3,Math.max(1,+f.level||1)):1}
-function score(r){const hz=r.zone*sev(),nd=r.need+(r.phone==='none'?1:0);return{hz,nd,s:hz*nd*r.diff-r.sup}}
+
+/* ========== AI JOB 2: PRIORITY RANKING ========== */
+// Not a model: the demo calculates the published formula, so every position can be explained
+// Signal number as 1 to 3; stays 1 until the officer has checked the bulletin
+function signalStrength(){const f=S.bul.f;return f&&S.bul.ok?Math.min(3,Math.max(1,+f.level||1)):1}
+// priority = hazard x need x difficulty - support (need +1 if no phone)
+function score(r){const hz=r.zone*signalStrength(),nd=r.need+(r.phone==='none'?1:0);return{hz,nd,s:hz*nd*r.diff-r.sup}}
+// Everyone in order, highest priority first; people moved up by the officer come before the rest
 function queue(){return [...S.res].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||score(b).s-score(a).s)}
 const rankOf=r=>queue().indexOf(r)+1;
-const lvl=s=>s>=18?'var(--r)':s>=9?'var(--o)':'var(--gr)';
-const col=r=>r.status?ST[r.status][1]:lvl(score(r).s);
+// Colours for the numbers on the map and in the lists
+const scoreColour=s=>s>=18?'var(--r)':s>=9?'var(--o)':'var(--gr)';
+const personColour=r=>r.status?STATUS[r.status][1]:scoreColour(score(r).s);
+// Chooses the shelter: the hall with a ramp and generator for those who need it
 function shelter(r){return r.flags.some(f=>/oxygen|Dialysis|Wheelchair|walk|Bedridden/.test(f))?'Barangay Hall (ramp, generator)':'Sample Elementary School'}
-function minus2(t){const m=t.match(/(\d+):(\d+)\s*([AP]M)/i);if(!m)return'';let h=(+m[1]%12)+(m[3].toUpperCase()==='PM'?12:0)-2;if(h<0)h+=24;return((h%12)||12)+':'+m[2]+' '+(h>=12?'PM':'AM')}
-function parse(t){const m=t.match(/Signal No\.\s*(\d)/i),a=t.match(/over ([^.\n]+)/i),rf=t.match(/(\d+\s*-\s*\d+\s*mm)/i),lf=t.match(/at\s+(\d{1,2}:\d{2}\s*[AP]M)/i);
- return{level:m?m[1]:'',area:a?a[1].trim():'',rain:rf?rf[1]:'',hazard:[/landslide/i.test(t)&&'Landslide',/flood/i.test(t)&&'Flash flood'].filter(Boolean).join(', '),time:lf?lf[1]:'',by:lf?minus2(lf[1]):''}}
-const resp=r=>RESP[r.purok]||RESP['Purok 1'];
-const lolo=r=>(r.age>=60?(/^(Corazon|Nena|Carmen|Rosa|Ana)$/.test(r.name.split(' ')[0])?'Lola ':'Lolo '):'')+r.name.split(' ')[0];
-function respList(p){const q=queue();return q.filter(r=>r.purok===p).map(r=>[q.indexOf(r)+1,r])}
-function respMsg(p){const f=S.bul.f||{},R0=RESP[p],L=respList(p);
- const items=L.map(([n,r])=>R0.lang==='il'?`#${n} ${lolo(r)} (${r.home}): kaduaem iti ${shelter(r)}. Itugot: ${r.bring}. Paalala: ${r.tell.replace(/\.$/,'')}`:`#${n} ${lolo(r)} (${r.home}): samahan sa ${shelter(r)}. Dalhin: ${r.bring}. Paalala: ${r.tell.replace(/\.$/,'')}`).join(' | ');
+
+/* ========== AI JOB 1: BULLETIN READING ========== */
+// "Leave home by" time: two hours before landfall
+function twoHoursBefore(t){const m=t.match(/(\d+):(\d+)\s*([AP]M)/i);if(!m)return'';let h=(+m[1]%12)+(m[3].toUpperCase()==='PM'?12:0)-2;if(h<0)h+=24;return((h%12)||12)+':'+m[2]+' '+(h>=12?'PM':'AM')}
+// Pulls the signal, area, rainfall, hazards and landfall time out of the bulletin text
+// DEMO: simple pattern matching. The real system would use an AI model here.
+function readBulletin(t){const m=t.match(/Signal No\.\s*(\d)/i),a=t.match(/over ([^.\n]+)/i),rf=t.match(/(\d+\s*-\s*\d+\s*mm)/i),lf=t.match(/at\s+(\d{1,2}:\d{2}\s*[AP]M)/i);
+ return{level:m?m[1]:'',area:a?a[1].trim():'',rain:rf?rf[1]:'',hazard:[/landslide/i.test(t)&&'Landslide',/flood/i.test(t)&&'Flash flood'].filter(Boolean).join(', '),time:lf?lf[1]:'',by:lf?twoHoursBefore(lf[1]):''}}
+
+/* ========== ALERTS AND MESSAGES (nothing is really sent) ========== */
+// The responder assigned to a person's purok
+const responderFor=r=>RESPONDERS[r.purok]||RESPONDERS['Purok 1'];
+// First name with Lola or Lolo for people aged 60 and up
+const respectfulName=r=>(r.age>=60?(/^(Corazon|Nena|Carmen|Rosa|Ana)$/.test(r.name.split(' ')[0])?'Lola ':'Lolo '):'')+r.name.split(' ')[0];
+// One purok's people with their overall rank
+function responderPeople(p){const q=queue();return q.filter(r=>r.purok===p).map(r=>[q.indexOf(r)+1,r])}
+// The single SMS a responder gets: their ranked list, in Ilocano or Tagalog (draft wording)
+function responderMessage(p){const f=S.bul.f||{},R0=RESPONDERS[p],L=responderPeople(p);
+ const items=L.map(([n,r])=>R0.lang==='il'?`#${n} ${respectfulName(r)} (${r.home}): kaduaem iti ${shelter(r)}. Itugot: ${r.bring}. Paalala: ${r.tell.replace(/\.$/,'')}`:`#${n} ${respectfulName(r)} (${r.home}): samahan sa ${shelter(r)}. Dalhin: ${r.bring}. Paalala: ${r.tell.replace(/\.$/,'')}`).join(' | ');
  return R0.lang==='il'?`INGAT BARANGAI (Brgy. Sample): Signal No. ${f.level}. ${R0.name}, ti listam iti ${p}, umuna iti numero, sakbay ti ${f.by}: ${items}. Sumungbat: nagan + 1 no natalged, nagan + 2 no masapul ti rescue.`:`INGAT BARANGAI (Brgy. Sample): Signal No. ${f.level}. ${R0.name}, ang listahan mo sa ${p}, unahin ayon sa numero, bago ${f.by}: ${items}. Sumagot: pangalan + 1 kapag ligtas, pangalan + 2 kung kailangan ng rescue.`}
-function direct(r){if(r.alert==='none')return '';const f=S.bul.f||{},who=resp(r).name;
+// The voice call script or SMS for a resident who has a phone
+function directAlert(r){if(r.alert==='none')return '';const f=S.bul.f||{},who=responderFor(r).name;
  if(r.alert==='voice')return r.lang==='il'?`Awag nga adda timek: Daytoy ket awag manipud iti Barangay Sample. Adda Signal Number ${f.level}. Umay ni ${who} tapno kaduaenkayo nga agturong iti ${shelter(r)} sakbay ti ${f.by}. Isaganayo ti agasyo ken ID. Saankayo a pumanaw nga agmaymaysa.`:`Tawag na may boses: Ito po ay tawag mula sa Barangay Sample. May Signal Number ${f.level}. Darating po si ${who} para samahan kayo sa ${shelter(r)} bago ${f.by}. Ihanda po ang inyong gamot at ID. Huwag pong umalis nang mag-isa.`;
  return r.lang==='il'?`INGAT BARANGAI: Signal No. ${f.level}. Umay ni ${who} tapno kaduaenka nga agturong iti ${shelter(r)} sakbay ti ${f.by}. Isagana ti agasmo ken ID.`:`INGAT BARANGAI: Signal No. ${f.level}. Darating si ${who} para samahan ka sa ${shelter(r)} bago ${f.by}. Ihanda ang gamot at ID.`}
-function triage(t){t=t.replace(/^[A-Za-z]+[:,]?\s+(?=\S)/,m=>S.res.some(r=>r.name.split(' ')[0].toLowerCase()===m.trim().replace(/[:,]/,'').toLowerCase())?'':m);const x=' '+t.toLowerCase().replace(/[^\p{L}\d]+/gu,' ')+' ',hit=a=>a.filter(k=>k.length===1?x.trim()===k:x.includes(k));const u=hit(URG),s=hit(SAFE),e=hit(EVAC);
+
+/* ========== AI JOB 3: REPLY SORTING ========== */
+// Sorts a reply into rescue, evac, safe or wait (unclear). Urgent words are checked first, so urgency wins
+// DEMO: simple pattern matching. The real system would use an AI model here.
+function sortReply(t){t=t.replace(/^[A-Za-z]+[:,]?\s+(?=\S)/,m=>S.res.some(r=>r.name.split(' ')[0].toLowerCase()===m.trim().replace(/[:,]/,'').toLowerCase())?'':m);const x=' '+t.toLowerCase().replace(/[^\p{L}\d]+/gu,' ')+' ',hit=a=>a.filter(k=>k.length===1?x.trim()===k:x.includes(k));const u=hit(URGENT_WORDS),s=hit(SAFE_WORDS),e=hit(EVAC_WORDS);
  if(u.length)return['rescue',u];if(e.length)return['evac',e];if(s.length)return['safe',s];return['wait',[]]}
+// Changes a person's status and logs it. Needs rescue is never lowered to safe here
 function setStatus(r,st,why){if(r.status==='rescue'&&!['rescue','evac'].includes(st)){log(`Kept ${r.name} at Needs rescue: urgency is never lowered without a rescue`);return}
  if(st==='rescue'&&r.stage==='done'){r.team=null;r.stage=null}
- r.status=st;if(st==='evac'&&r.team)r.stage='done';log(`${r.name}: ${ST[st][0]} (${why})`)}
+ r.status=st;if(st==='evac'&&r.team)r.stage='done';log(`${r.name}: ${STATUS[st][0]} (${why})`)}
 const isSafe=r=>r.status==='safe'||r.status==='evac';
-/* a step is done when left() has nothing to say; left() is also the reason shown above the Next button */
-function left(k){const n=(c,one,many)=>c+' '+(c===1?one:many);
+
+/* ========== STEPS: what is done, what is left, moving between them ========== */
+/* a step is done when whatIsLeft() has nothing to say; whatIsLeft() is also the reason shown above the Next button */
+function whatIsLeft(k){const n=(c,one,many)=>c+' '+(c===1?one:many);
  if(k==='bulletin'){const f=S.bul.f;if(S.bul.ok)return '';if(!f)return 'First, press “Read this bulletin”.';const c=Object.keys(f).filter(x=>S.bul.chk[x]!=='ok').length;return n(c,'field','fields')+' left to mark ✓ Correct.'}
  if(k==='rank')return S.bul.ok?'':'Check the bulletin first.';
  if(k==='notify')return S.sent?'':!S.bul.ok?'Check the bulletin first.':S.ask?'Press “Yes, send now” to send the alerts.':'First, press “Click to Approve and Send Alerts”.';
  if(k==='replies'){if(!S.sent)return 'Send the alerts first.';if(!S.rep.length)return 'First, press “Show incoming replies”.';const c=S.rep.filter(p=>!p.done).length;return c?n(c,'reply','replies')+' left to decide.':''}
  if(!S.sent)return 'Send the alerts first.';const c=S.res.filter(r=>!isSafe(r)).length;return c?n(c,'person is','people are')+' not yet safe or evacuated.':''}
-const isDone=k=>k==='rank'?S.ranked:k==='status'?S.finished&&!left(k):!left(k);
+// Is this step finished, and may the officer open it?
+const isDone=k=>k==='rank'?S.ranked:k==='status'?S.finished&&!whatIsLeft(k):!whatIsLeft(k);
 const canOpen=k=>{const i=STEPS.indexOf(k);return i===0||k===S.step||isDone(k)||isDone(STEPS[i-1])};
+// Opens a step
 function goStep(k){if(!S.started||!canOpen(k))return;S.step=k;S.sheet=null;S.pinAsk=null;S.why='';S.ask=false;S.filt='all';S.undo=null;render();toStep()}
+// Scrolls to the top of the current step
 function toStep(){scrollTo(0,$('ban').getBoundingClientRect().top+scrollY-10);$('steph').focus({preventScroll:true})}
+// Asks before ending the response
 function askEnd(){S.sheet=null;S.endAsk=true;render();scrollTo(0,$('ban').getBoundingClientRect().top+scrollY-10);$('endno').focus({preventScroll:true})}
+// Buttons for choosing a rescue team
 const teamBtns=r=>TEAMS.filter(t=>t.id!==r.team).map(t=>{const k=S.res.filter(x=>x.team===t.id&&x.stage!=='done').length;return`<button class="red" data-team="${t.id}" data-for="${r.id}">Team ${t.id} · ${k?k+' active':'free'}</button>`}).join('');
 /* a reply is settled once decided and, if it needs rescue, a team is assigned */
 const settled=p=>p.done&&!(S.res[p.id].status==='rescue'&&!S.res[p.id].team);
 /* next action for one person, shown on their card in step 5 */
-function todo(r){if(isSafe(r))return '';
- if(r.status==='rescue')return r.team?`<button class="pri" data-stage data-for="${r.id}">${NSTAGE[r.stage][1]}</button>`:`<b style="width:100%">Assign a rescue team:</b>${teamBtns(r)}`;
- return ['safe','evac','rescue'].map(k=>`<button data-set="${k}" data-for="${r.id}" style="border:2px solid ${ST[k][1]};color:${ST[k][1]}">${ST[k][0]}</button>`).join('')}
+function nextActions(r){if(isSafe(r))return '';
+ if(r.status==='rescue')return r.team?`<button class="pri" data-stage data-for="${r.id}">${NEXT_STAGE[r.stage][1]}</button>`:`<b style="width:100%">Assign a rescue team:</b>${teamBtns(r)}`;
+ return ['safe','evac','rescue'].map(k=>`<button data-set="${k}" data-for="${r.id}" style="border:2px solid ${STATUS[k][1]};color:${STATUS[k][1]}">${STATUS[k][0]}</button>`).join('')}
 
 /* plain-language reasons for a person's place in the list; the score itself is behind "Show score" */
 function reasons(r){const kind={'Purok 3':' landslide risk','Purok 2':' flood risk'}[r.purok]||' risk area';return [ZONE[r.zone]+kind,...r.flags,r.phone==='none'?'No phone':'',r.diff>=3?'Hard to reach':''].filter(Boolean).join(' · ')}
+// Fills the hidden print page and opens the print window
 function printList(){const f=S.bul.f||{};
  $('print').innerHTML=`<h1>Who goes first · Brgy. Sample</h1><p>${S.bul.ok?`Signal No. ${esc(f.level)} · leave home by ${esc(f.by)} · `:''}printed ${esc($('date').textContent)}, ${esc($('time').textContent)} · Ingat BarangAI demo: all people and places are made up</p>
-<table><thead><tr><th>#</th><th>Name and needs</th><th>Where</th><th>How to tell them · what to bring</th><th>Responder</th><th>Shelter</th><th>Tick one</th></tr></thead><tbody>${queue().map((r,i)=>`<tr><td><b>${i+1}</b></td><td><b>${esc(r.name)}, ${r.age}</b><br>${esc(r.flags.join(', '))}<br>${PHL[r.phone]}</td><td>${esc(r.purok)}, ${esc(r.home)}<br>${esc(r.access)}</td><td>${esc(r.tell)}<br>Bring: ${esc(r.bring||'—')}</td><td><b>${esc(resp(r).name)}</b><br>Backup: ${esc(resp(r).backup)}</td><td>${esc(shelter(r))}</td><td class="tick">☐ Safe at home<br>☐ Evacuated<br>☐ Needs rescue</td></tr>`).join('')}</tbody></table>`;
+<table><thead><tr><th>#</th><th>Name and needs</th><th>Where</th><th>How to tell them · what to bring</th><th>Responder</th><th>Shelter</th><th>Tick one</th></tr></thead><tbody>${queue().map((r,i)=>`<tr><td><b>${i+1}</b></td><td><b>${esc(r.name)}, ${r.age}</b><br>${esc(r.flags.join(', '))}<br>${PHONE_LABEL[r.phone]}</td><td>${esc(r.purok)}, ${esc(r.home)}<br>${esc(r.access)}</td><td>${esc(r.tell)}<br>Bring: ${esc(r.bring||'—')}</td><td><b>${esc(responderFor(r).name)}</b><br>Backup: ${esc(responderFor(r).backup)}</td><td>${esc(shelter(r))}</td><td class="tick">☐ Safe at home<br>☐ Evacuated<br>☐ Needs rescue</td></tr>`).join('')}</tbody></table>`;
  document.body.classList.add('printing');log('List opened for printing');window.print()}
+// Message shown when an earlier step is not finished yet
 function blocked(t,to){return `<div class="card"><p style="margin:0 0 .6rem">${t}</p><button class="pri" data-open="${to}">Go to ${TITLE[to]}</button></div>`}
+// Draws the made-up map with one numbered pin per person
 function map(){const rk=new Map(queue().map((r,i)=>[r.id,i+1]));return `<svg class="map" viewBox="0 0 640 360" width="100%" role="group" aria-label="Map of Brgy. Sample with numbered homes, numbered by priority" style="display:block;border-radius:12px">
 <rect width="640" height="360" fill="#eef1ee"/><path d="M0 0H320L262 160L0 192Z" fill="#d93636" opacity=".13"/><path d="M320 0H400L362 262L182 292L0 272V192L262 160Z" fill="#df6a12" opacity=".12"/>
 <path d="M332 0C300 120 262 210 222 360" fill="none" stroke="#2563c9" stroke-width="7" opacity=".45"/>
 <path d="M0 340C200 305 400 262 640 182" fill="none" stroke="#8a948f" stroke-width="12" opacity=".7"/><path d="M0 340C200 305 400 262 640 182" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/>
 <g font-family="Atkinson Hyperlegible,sans-serif" font-size="17" font-weight="700" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:5px"><text x="14" y="26">Purok 3 · high landslide risk</text><text x="14" y="258">Purok 2 · creek</text><text x="440" y="30">Purok 1 · low risk</text><text x="120" y="352" font-weight="400" font-size="15">Sample Road</text></g>
 <g><rect x="503" y="238" width="34" height="26" rx="3" fill="#1f3d2f"/><text x="520" y="285" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:4px">Barangay Hall</text><rect x="574" y="300" width="34" height="26" rx="3" fill="#1f3d2f"/><text x="591" y="346" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:4px">School</text></g>
-${S.res.map(r=>`<g data-person="${r.id}" role="button" tabindex="0" aria-label="#${rk.get(r.id)} ${esc(r.name)}" style="cursor:pointer"><circle cx="${r.x}" cy="${r.y}" r="16" fill="${col(r)}" stroke="#fff" stroke-width="3"/><text x="${r.x}" y="${r.y+6}" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${rk.get(r.id)}</text>${r.team&&r.stage!=='done'?`<text x="${r.x+19}" y="${r.y-12}" font-family="sans-serif" font-size="15" font-weight="700" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:4px">${r.team}</text>`:''}</g>`).join('')}</svg>`}
+${S.res.map(r=>`<g data-person="${r.id}" role="button" tabindex="0" aria-label="#${rk.get(r.id)} ${esc(r.name)}" style="cursor:pointer"><circle cx="${r.x}" cy="${r.y}" r="16" fill="${personColour(r)}" stroke="#fff" stroke-width="3"/><text x="${r.x}" y="${r.y+6}" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${rk.get(r.id)}</text>${r.team&&r.stage!=='done'?`<text x="${r.x+19}" y="${r.y-12}" font-family="sans-serif" font-size="15" font-weight="700" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:4px">${r.team}</text>`:''}</g>`).join('')}</svg>`}
 
-const V={
+/* ========== SCREENS: each entry returns the HTML for one step or side sheet ========== */
+const SCREENS={
+// Step 1: Check bulletin
 bulletin:()=>{const lock=S.bul.ok&&S.sent;return `<p class="lead">Paste the official bulletin, then check what the AI read.</p>
 <label for="b-text">Official bulletin</label><textarea id="b-text">${esc(S.bul.text)}</textarea><button class="pri" id="b-run" style="margin:.6rem 0 1rem;width:100%">Read this bulletin</button>
 ${S.bul.f?`<div class="card"><div class="row sp"><b>Is each field correct?</b><span class="note">${Object.keys(S.bul.f).filter(k=>S.bul.chk[k]==='ok').length} of ${Object.keys(S.bul.f).length} marked correct</span></div>
-${Object.entries(S.bul.f).map(([k,v])=>{const st=S.bul.chk[k]||'';return `<div class="chk ${st}"><span class="k">${FL[k]}</span><input type="text" id="bf-${k}" data-k="${k}" value="${esc(v)}" aria-label="${FL[k]}" ${lock||st!=='no'?'readonly':''}>${lock?'':`<div class="yn" role="group" aria-label="${FL[k]}"><button class="ok" data-yn="ok" data-key="${k}" aria-pressed="${st==='ok'}">✓ Correct</button><button class="no" data-yn="no" data-key="${k}" aria-pressed="${st==='no'}">✗ Wrong</button></div>`}${st==='no'&&!lock?`<p class="note" style="width:100%;margin:0;color:var(--r)">${k==='level'?'Type the signal number, 1 to 5':v.trim()?'Type the right value':'This is empty. Type the value or “not stated”'}, then press ✓ Correct.</p>`:''}</div>`}).join('')}
+${Object.entries(S.bul.f).map(([k,v])=>{const st=S.bul.chk[k]||'';return `<div class="chk ${st}"><span class="k">${FIELD_LABEL[k]}</span><input type="text" id="bf-${k}" data-k="${k}" value="${esc(v)}" aria-label="${FIELD_LABEL[k]}" ${lock||st!=='no'?'readonly':''}>${lock?'':`<div class="yn" role="group" aria-label="${FIELD_LABEL[k]}"><button class="ok" data-yn="ok" data-key="${k}" aria-pressed="${st==='ok'}">✓ Correct</button><button class="no" data-yn="no" data-key="${k}" aria-pressed="${st==='no'}">✗ Wrong</button></div>`}${st==='no'&&!lock?`<p class="note" style="width:100%;margin:0;color:var(--r)">${k==='level'?'Type the signal number, 1 to 5':v.trim()?'Type the right value':'This is empty. Type the value or “not stated”'}, then press ✓ Correct.</p>`:''}</div>`}).join('')}
 ${S.bul.ok?`<p style="color:var(--g);font-weight:700;margin:.8rem 0 0">✓ Every field checked by officer</p>`:''}</div>`:''}
 <p class="note">Demo: simple pattern matching stands in for the AI.</p>`},
 
+// Step 2: Who goes first
 rank:()=>`<p class="lead">Moving someone up needs a reason.</p>
 <div class="row" style="margin-bottom:.8rem"><button id="printlist">Print list</button><button id="score" aria-expanded="${S.score}">${S.score?'Hide score':'Show score'}</button></div>
-${S.score?`<div class="card" style="margin-bottom:.8rem;text-align:center"><b class="mono">priority = hazard × need × difficulty − support</b><div class="note">need +1 if they have no phone · hazard = zone (1–3) × signal strength (now ${sev()}${S.bul.ok?'':', check the bulletin to update'})</div></div>`:''}
-<div class="stack">${queue().map((r,i)=>{const c=score(r);return`<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="num" style="background:${lvl(c.s)}">${i+1}</span><div style="flex:1"><div class="row sp"><span class="name">${esc(r.name)}, ${r.age}</span>${S.score?`<span class="pill" style="background:${lvl(c.s)}">Score ${c.s}</span>`:''}</div><div>${esc(reasons(r))}</div>
-${S.score?`<div class="note">hazard ${c.hz} (${ZONE[r.zone]} zone × ${sev()}) × need ${c.nd}${r.phone==='none'?' (+1 no phone)':''} × difficulty ${r.diff} − support ${r.sup}</div>`:''}${r.pin?`<div class="note" style="color:var(--o)">Moved up by officer: ${esc(r.pin)}</div>`:''}
+${S.score?`<div class="card" style="margin-bottom:.8rem;text-align:center"><b class="mono">priority = hazard × need × difficulty − support</b><div class="note">need +1 if they have no phone · hazard = zone (1–3) × signal strength (now ${signalStrength()}${S.bul.ok?'':', check the bulletin to update'})</div></div>`:''}
+<div class="stack">${queue().map((r,i)=>{const c=score(r);return`<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="num" style="background:${scoreColour(c.s)}">${i+1}</span><div style="flex:1"><div class="row sp"><span class="name">${esc(r.name)}, ${r.age}</span>${S.score?`<span class="pill" style="background:${scoreColour(c.s)}">Score ${c.s}</span>`:''}</div><div>${esc(reasons(r))}</div>
+${S.score?`<div class="note">hazard ${c.hz} (${ZONE[r.zone]} zone × ${signalStrength()}) × need ${c.nd}${r.phone==='none'?' (+1 no phone)':''} × difficulty ${r.diff} − support ${r.sup}</div>`:''}${r.pin?`<div class="note" style="color:var(--o)">Moved up by officer: ${esc(r.pin)}</div>`:''}
 ${r.pin?'':S.pinAsk===r.id?`<div class="row" style="margin-top:.5rem"><input id="why" value="${esc(S.why)}" aria-label="Reason for moving up" placeholder="Reason for moving up (required)" style="flex:1 1 12rem"><button class="pri" id="pin-ok">Save</button><button id="pin-no">Cancel</button></div>`:`<button class="linkb" data-pin="${r.id}" style="margin-top:.3rem">Move to top…</button>`}</div></div></div>`}).join('')}</div>`,
 
-notify:()=>{const P=Object.keys(RESP).filter(p=>S.res.some(r=>r.purok===p)),D=queue().filter(r=>r.alert!=='none');return !S.bul.ok?blocked('Check the bulletin first.','bulletin'):`${S.sent?`<div class="confirm" style="border-color:var(--g)"><b style="color:var(--g)">Sent: ${P.length} responder lists and ${D.length} direct alerts.</b> Bulletin to approved alerts: <b>${dur(S.tA-S.t0)}</b></div>`:S.ask?`<div class="confirm"><p style="margin:0 0 .4rem"><b>Send ${P.length} responder lists and ${D.length} direct alerts now?</b></p><p class="note" style="margin:0 0 .7rem">Responders get SMS, then an automatic call if they don't reply in 10 minutes; then their backup. Direct alerts go out once, by voice call or SMS.</p><div class="row"><button class="pri" id="send">Yes, send now</button><button id="nosend">Not yet</button></div></div>`:`<button class="pri" id="asksend" style="width:100%;margin-bottom:1rem;min-height:3.2rem">Click to Approve and Send Alerts</button>`}
-<h3>To barangay responders (${P.length})</h3><div class="stack">${P.map(p=>`<div class="card"><div class="row sp"><span class="name">${esc(RESP[p].name)} · ${p}</span><span class="tag">${respList(p).length} people</span></div><div class="note" style="margin:.15rem 0 .5rem">Backup: ${esc(RESP[p].backup)} · ${LANG[RESP[p].lang]}</div><div class="sms">${esc(respMsg(p))}</div></div>`).join('')}</div>
+// Step 3: Send alerts
+notify:()=>{const P=Object.keys(RESPONDERS).filter(p=>S.res.some(r=>r.purok===p)),D=queue().filter(r=>r.alert!=='none');return !S.bul.ok?blocked('Check the bulletin first.','bulletin'):`${S.sent?`<div class="confirm" style="border-color:var(--g)"><b style="color:var(--g)">Sent: ${P.length} responder lists and ${D.length} direct alerts.</b> Bulletin to approved alerts: <b>${dur(S.tA-S.t0)}</b></div>`:S.ask?`<div class="confirm"><p style="margin:0 0 .4rem"><b>Send ${P.length} responder lists and ${D.length} direct alerts now?</b></p><p class="note" style="margin:0 0 .7rem">Responders get SMS, then an automatic call if they don't reply in 10 minutes; then their backup. Direct alerts go out once, by voice call or SMS.</p><div class="row"><button class="pri" id="send">Yes, send now</button><button id="nosend">Not yet</button></div></div>`:`<button class="pri" id="asksend" style="width:100%;margin-bottom:1rem;min-height:3.2rem">Click to Approve and Send Alerts</button>`}
+<h3>To barangay responders (${P.length})</h3><div class="stack">${P.map(p=>`<div class="card"><div class="row sp"><span class="name">${esc(RESPONDERS[p].name)} · ${p}</span><span class="tag">${responderPeople(p).length} people</span></div><div class="note" style="margin:.15rem 0 .5rem">Backup: ${esc(RESPONDERS[p].backup)} · ${LANG[RESPONDERS[p].lang]}</div><div class="sms">${esc(responderMessage(p))}</div></div>`).join('')}</div>
 <h3>Direct alerts to residents (${D.length})</h3><p class="note" style="margin-top:0">${S.res.length-D.length} people have no own phone: their responder tells them in person.</p>
-<div class="stack">${D.map(r=>`<div class="card"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="tag" style="font-weight:700">${ALERT[r.alert]}</span></div><div class="note" style="margin:.15rem 0 .5rem">${esc(r.flags.join(', '))} · ${PHL[r.phone]} · ${LANG[r.lang]}</div><div class="sms">${esc(direct(r))}</div></div>`).join('')}</div>
+<div class="stack">${D.map(r=>`<div class="card"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="tag" style="font-weight:700">${ALERT_LABEL[r.alert]}</span></div><div class="note" style="margin:.15rem 0 .5rem">${esc(r.flags.join(', '))} · ${PHONE_LABEL[r.phone]} · ${LANG[r.lang]}</div><div class="sms">${esc(directAlert(r))}</div></div>`).join('')}</div>
 <p class="note">Ilocano and Tagalog wording is a draft.</p>`},
 
+// Step 4: Replies
 replies:()=>!S.sent?blocked('Send the alerts first.','notify'):`<p class="lead">Urgent replies come first. You decide each one.</p>
 ${S.rep.length?'':`<button class="pri" id="rep" style="width:100%;min-height:3.2rem">Show incoming replies (simulated)</button>`}
-${S.rep.some(p=>!p.done&&triage(p.text)[0]==='safe')?`<button id="allsafe" style="margin-bottom:.8rem">Accept all “safe” replies (${S.rep.filter(p=>!p.done&&triage(p.text)[0]==='safe').length})</button>`:''}
-<div class="stack">${S.rep.map((p,i)=>[p,i]).sort((a,b)=>(settled(a[0])-settled(b[0]))||(['rescue','evac','safe','wait'].indexOf(triage(a[0].text)[0])-['rescue','evac','safe','wait'].indexOf(triage(b[0].text)[0]))).map(([p,i])=>{const r=S.res[p.id],t=triage(p.text);return`<div class="card" style="border-left:6px solid ${ST[t[0]][1]};${settled(p)?'opacity:.6':''}"><div class="row sp"><span class="name">${esc(r.name)}</span><span class="pill" style="background:${ST[t[0]][1]}">${t[0]==='wait'?'Unclear':ST[t[0]][0]}</span></div><div class="note">from ${esc(resp(r).name)} · ${esc(r.purok)}</div><div class="sms" style="margin:.45rem 0">“${esc(p.text)}”</div><div class="note">${t[1].length?'Matched words: '+t[1].map(esc).join(', '):'No clear words. Read and decide.'}</div>
-${p.done&&!settled(p)?`<div class="row" style="margin-top:.5rem">${todo(r)}</div>`:p.done?`<p class="note" style="margin:.4rem 0 0"><b>Done${r.status==='rescue'&&r.team?` · Team ${r.team} assigned`:''}</b></p>`:`<div class="row" style="margin-top:.5rem">${t[0]==='rescue'?'':`<button class="pri" data-acc="${i}" data-st="${t[0]==='wait'?'safe':t[0]}">Mark ${t[0]==='wait'?'safe':ST[t[0]][0].toLowerCase()}</button>`}<button ${t[0]==='rescue'?'class="red" ':''}data-acc="${i}" data-st="rescue">Needs rescue</button></div>`}</div>`}).join('')}</div>`,
+${S.rep.some(p=>!p.done&&sortReply(p.text)[0]==='safe')?`<button id="allsafe" style="margin-bottom:.8rem">Accept all “safe” replies (${S.rep.filter(p=>!p.done&&sortReply(p.text)[0]==='safe').length})</button>`:''}
+<div class="stack">${S.rep.map((p,i)=>[p,i]).sort((a,b)=>(settled(a[0])-settled(b[0]))||(['rescue','evac','safe','wait'].indexOf(sortReply(a[0].text)[0])-['rescue','evac','safe','wait'].indexOf(sortReply(b[0].text)[0]))).map(([p,i])=>{const r=S.res[p.id],t=sortReply(p.text);return`<div class="card" style="border-left:6px solid ${STATUS[t[0]][1]};${settled(p)?'opacity:.6':''}"><div class="row sp"><span class="name">${esc(r.name)}</span><span class="pill" style="background:${STATUS[t[0]][1]}">${t[0]==='wait'?'Unclear':STATUS[t[0]][0]}</span></div><div class="note">from ${esc(responderFor(r).name)} · ${esc(r.purok)}</div><div class="sms" style="margin:.45rem 0">“${esc(p.text)}”</div><div class="note">${t[1].length?'Matched words: '+t[1].map(esc).join(', '):'No clear words. Read and decide.'}</div>
+${p.done&&!settled(p)?`<div class="row" style="margin-top:.5rem">${nextActions(r)}</div>`:p.done?`<p class="note" style="margin:.4rem 0 0"><b>Done${r.status==='rescue'&&r.team?` · Team ${r.team} assigned`:''}</b></p>`:`<div class="row" style="margin-top:.5rem">${t[0]==='rescue'?'':`<button class="pri" data-acc="${i}" data-st="${t[0]==='wait'?'safe':t[0]}">Mark ${t[0]==='wait'?'safe':STATUS[t[0]][0].toLowerCase()}</button>`}<button ${t[0]==='rescue'?'class="red" ':''}data-acc="${i}" data-st="rescue">Needs rescue</button></div>`}</div>`}).join('')}</div>`,
 
+// Step 5: Everyone safe?
 status:()=>!S.sent?blocked('Send the alerts first.','notify'):(()=>{const O=['rescue','unreach','wait','evac','safe'],L=S.res.filter(r=>S.filt==='all'||r.status===S.filt).sort((a,b)=>O.indexOf(a.status)-O.indexOf(b.status));
-return `${S.finished&&!left('status')?`<div class="finish" role="status"><b style="color:var(--g);font-size:1.15rem">✓ Everyone is safe or evacuated. Response complete.</b><div class="note">Started ${esc(S.started)} · finished ${esc(S.finished)}. Every decision is in the activity log.</div><button data-open="log" style="margin-top:.6rem">View activity log</button></div>`:''}<p class="lead">Mark everyone “Safe at home” or “Evacuated”. With no update, a person is passed on every 30 minutes: responder, backup, then a rescue team.</p>
+return `${S.finished&&!whatIsLeft('status')?`<div class="finish" role="status"><b style="color:var(--g);font-size:1.15rem">✓ Everyone is safe or evacuated. Response complete.</b><div class="note">Started ${esc(S.started)} · finished ${esc(S.finished)}. Every decision is in the activity log.</div><button data-open="log" style="margin-top:.6rem">View activity log</button></div>`:''}<p class="lead">Mark everyone “Safe at home” or “Evacuated”. With no update, a person is passed on every 30 minutes: responder, backup, then a rescue team.</p>
 <div class="row sp"><span class="note">Time since alerts (simulated): <b>${S.sim} of 120 min</b></span><button id="tick">Demo: skip 30 minutes</button></div><div class="clock"><i style="width:${S.sim/120*100}%"></i></div>
-${S.filt==='all'?'':`<div class="row sp" style="margin-bottom:.6rem"><b>Showing only: ${ST[S.filt][0]} (${L.length})</b><button data-f="all">Show everyone</button></div>`}<div class="stack">${L.map(r=>`<div class="card" style="border-left:6px solid ${ST[r.status][1]}"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="pill" style="background:${ST[r.status][1]}">${ST[r.status][0]}</span></div><div class="note">${esc(r.purok)}, ${esc(r.home)} · ${r.team?(r.stage==='done'?`Rescued by Team ${r.team}`:`<b style="color:var(--r)">Team ${r.team}: ${STAGE[r.stage]}</b>`):r.esc?`Passed to ${['','responder','backup responder','rescue team'][r.esc]}`:`Responder: ${esc(resp(r).name)}`}</div><div class="row" style="margin-top:.5rem">${todo(r)}<button data-person="${r.id}" aria-label="Details for ${esc(r.name)}">Details</button></div></div>`).join('')||'<p class="note">No one in this group.</p>'}</div>
-<div class="filters" role="group" aria-label="Filter by status">${[['all','All',S.res.length],...O.map(k=>[k,ST[k][0],S.res.filter(r=>r.status===k).length])].map(([k,t,n])=>`<button data-f="${k}" aria-pressed="${S.filt===k}">${t} (${n})</button>`).join('')}</div>
-<h3>Rescue teams</h3><div class="stack">${TEAMS.map(t=>{const st=S.res.filter(r=>r.team===t.id&&r.stage!=='done');return`<div class="card"><div class="row sp"><span class="name">Team ${t.id}</span><span class="pill" style="background:${st.length?'var(--r)':'var(--g)'}">${st.length?st.length+' active':'Free'}</span></div><div class="note">${esc(t.crew)} · ${esc(t.kit)}</div>${st.length?`<ol style="margin:.4rem 0 0;padding-left:1.2rem">${st.map(r=>`<li><b>${esc(r.name)}</b> · ${STAGE[r.stage]}</li>`).join('')}</ol>`:''}</div>`}).join('')}</div>`})(),
+${S.filt==='all'?'':`<div class="row sp" style="margin-bottom:.6rem"><b>Showing only: ${STATUS[S.filt][0]} (${L.length})</b><button data-f="all">Show everyone</button></div>`}<div class="stack">${L.map(r=>`<div class="card" style="border-left:6px solid ${STATUS[r.status][1]}"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="pill" style="background:${STATUS[r.status][1]}">${STATUS[r.status][0]}</span></div><div class="note">${esc(r.purok)}, ${esc(r.home)} · ${r.team?(r.stage==='done'?`Rescued by Team ${r.team}`:`<b style="color:var(--r)">Team ${r.team}: ${TEAM_STAGE[r.stage]}</b>`):r.esc?`Passed to ${['','responder','backup responder','rescue team'][r.esc]}`:`Responder: ${esc(responderFor(r).name)}`}</div><div class="row" style="margin-top:.5rem">${nextActions(r)}<button data-person="${r.id}" aria-label="Details for ${esc(r.name)}">Details</button></div></div>`).join('')||'<p class="note">No one in this group.</p>'}</div>
+<div class="filters" role="group" aria-label="Filter by status">${[['all','All',S.res.length],...O.map(k=>[k,STATUS[k][0],S.res.filter(r=>r.status===k).length])].map(([k,t,n])=>`<button data-f="${k}" aria-pressed="${S.filt===k}">${t} (${n})</button>`).join('')}</div>
+<h3>Rescue teams</h3><div class="stack">${TEAMS.map(t=>{const st=S.res.filter(r=>r.team===t.id&&r.stage!=='done');return`<div class="card"><div class="row sp"><span class="name">Team ${t.id}</span><span class="pill" style="background:${st.length?'var(--r)':'var(--g)'}">${st.length?st.length+' active':'Free'}</span></div><div class="note">${esc(t.crew)} · ${esc(t.kit)}</div>${st.length?`<ol style="margin:.4rem 0 0;padding-left:1.2rem">${st.map(r=>`<li><b>${esc(r.name)}</b> · ${TEAM_STAGE[r.stage]}</li>`).join('')}</ol>`:''}</div>`}).join('')}</div>`})(),
 
-person:()=>{const r=S.res[S.pid],c=score(r),n=rankOf(r);return `<div class="row" style="flex-wrap:nowrap;margin-bottom:.6rem"><span class="num" style="background:${col(r)};width:2.8rem;height:2.8rem;font-size:1.2rem">${n}</span><div><div class="name" style="font-size:1.2rem">${esc(r.name)}, ${r.age}</div><div>${r.flags.map(f=>`<span class="tag">${esc(f)}</span>`).join('')}<span class="tag" style="font-weight:700">${PHL[r.phone]}</span></div></div></div>
-${r.status?`<p style="margin:.2rem 0 .6rem"><span class="pill" style="background:${ST[r.status][1]}">${ST[r.status][0]}</span> ${r.team?`<span class="note">${r.stage==='done'?'Rescued by':'Assigned:'} Team ${r.team}${r.stage&&r.stage!=='done'?' · '+STAGE[r.stage]:''}</span>`:''}</p>`:''}
-<dl class="kv"><dt>Address</dt><dd>${esc(r.purok)}, ${esc(r.home)}</dd><dt>Access</dt><dd>${esc(r.access)}</dd><dt>Bring</dt><dd>${esc(r.bring||'—')}</dd><dt>How to tell them</dt><dd>${esc(r.tell)}</dd><dt>Responder</dt><dd><b>${esc(resp(r).name)}</b> · backup ${esc(resp(r).backup)}</dd><dt>Family contact</dt><dd>${esc(r.family||'—')} <span class="note">(optional, no reply needed)</span></dd><dt>Direct alert</dt><dd>${ALERT[r.alert]} · ${LANG[r.lang]}</dd><dt>Shelter</dt><dd>${esc(shelter(r))}</dd><dt>Priority</dt><dd>#${n} · score ${c.s} <span class="note">(hazard ${c.hz} × need ${c.nd}${r.phone==='none'?', +1 no phone':''} × difficulty ${r.diff} − support ${r.sup})</span></dd></dl>
+// Side sheet: one person's details
+person:()=>{const r=S.res[S.pid],c=score(r),n=rankOf(r);return `<div class="row" style="flex-wrap:nowrap;margin-bottom:.6rem"><span class="num" style="background:${personColour(r)};width:2.8rem;height:2.8rem;font-size:1.2rem">${n}</span><div><div class="name" style="font-size:1.2rem">${esc(r.name)}, ${r.age}</div><div>${r.flags.map(f=>`<span class="tag">${esc(f)}</span>`).join('')}<span class="tag" style="font-weight:700">${PHONE_LABEL[r.phone]}</span></div></div></div>
+${r.status?`<p style="margin:.2rem 0 .6rem"><span class="pill" style="background:${STATUS[r.status][1]}">${STATUS[r.status][0]}</span> ${r.team?`<span class="note">${r.stage==='done'?'Rescued by':'Assigned:'} Team ${r.team}${r.stage&&r.stage!=='done'?' · '+TEAM_STAGE[r.stage]:''}</span>`:''}</p>`:''}
+<dl class="kv"><dt>Address</dt><dd>${esc(r.purok)}, ${esc(r.home)}</dd><dt>Access</dt><dd>${esc(r.access)}</dd><dt>Bring</dt><dd>${esc(r.bring||'—')}</dd><dt>How to tell them</dt><dd>${esc(r.tell)}</dd><dt>Responder</dt><dd><b>${esc(responderFor(r).name)}</b> · backup ${esc(responderFor(r).backup)}</dd><dt>Family contact</dt><dd>${esc(r.family||'—')} <span class="note">(optional, no reply needed)</span></dd><dt>Direct alert</dt><dd>${ALERT_LABEL[r.alert]} · ${LANG[r.lang]}</dd><dt>Shelter</dt><dd>${esc(shelter(r))}</dd><dt>Priority</dt><dd>#${n} · score ${c.s} <span class="note">(hazard ${c.hz} × need ${c.nd}${r.phone==='none'?', +1 no phone':''} × difficulty ${r.diff} − support ${r.sup})</span></dd></dl>
 ${r.pin?`<p class="note" style="color:var(--o)">Moved up by officer: ${esc(r.pin)}</p>`:''}
-${S.bul.ok?`<h3>In ${esc(resp(r).name)}'s list</h3><div class="sms">${esc((respMsg(r.purok).split(' | ').find(x=>x.includes(lolo(r)+' ('))||'').replace(/^.*?: (?=#)/,''))}</div>${r.alert!=='none'?`<h3>Direct alert · ${ALERT[r.alert]}</h3><div class="sms">${esc(direct(r))}</div>`:''}`:''}
-${!S.sent?'':r.status==='rescue'?`<h3>Rescue</h3><div class="card">${!r.team||S.reas===r.id?`<p style="margin:0 0 .4rem;font-weight:700">${r.team?'Move to another team:':'No team yet. Assign one:'}</p><div class="row">${teamBtns(r)}${r.team?`<button data-reas="-1">Cancel</button>`:''}</div>`:`<div class="row"><button class="pri" data-stage>${NSTAGE[r.stage][1]}</button><button data-reas="${r.id}">Change team</button></div><p class="note" style="margin:.4rem 0 0">Already assigned, so no one else will be sent unless you change the team.</p>`}</div>`
-:`<h3>Set status</h3><div class="big4">${['safe','evac','rescue','unreach'].map(k=>`<button data-set="${k}" aria-pressed="${r.status===k}" style="border-color:${ST[k][1]};${r.status===k?'background:'+ST[k][1]:'color:'+ST[k][1]}">${ST[k][0]}</button>`).join('')}</div>`}`},
+${S.bul.ok?`<h3>In ${esc(responderFor(r).name)}'s list</h3><div class="sms">${esc((responderMessage(r.purok).split(' | ').find(x=>x.includes(respectfulName(r)+' ('))||'').replace(/^.*?: (?=#)/,''))}</div>${r.alert!=='none'?`<h3>Direct alert · ${ALERT_LABEL[r.alert]}</h3><div class="sms">${esc(directAlert(r))}</div>`:''}`:''}
+${!S.sent?'':r.status==='rescue'?`<h3>Rescue</h3><div class="card">${!r.team||S.reas===r.id?`<p style="margin:0 0 .4rem;font-weight:700">${r.team?'Move to another team:':'No team yet. Assign one:'}</p><div class="row">${teamBtns(r)}${r.team?`<button data-reas="-1">Cancel</button>`:''}</div>`:`<div class="row"><button class="pri" data-stage>${NEXT_STAGE[r.stage][1]}</button><button data-reas="${r.id}">Change team</button></div><p class="note" style="margin:.4rem 0 0">Already assigned, so no one else will be sent unless you change the team.</p>`}</div>`
+:`<h3>Set status</h3><div class="big4">${['safe','evac','rescue','unreach'].map(k=>`<button data-set="${k}" aria-pressed="${r.status===k}" style="border-color:${STATUS[k][1]};${r.status===k?'background:'+STATUS[k][1]:'color:'+STATUS[k][1]}">${STATUS[k][0]}</button>`).join('')}</div>`}`},
 
+// Side sheet: list of people and the add-a-person form
 people:()=>`<p class="lead">People who can't receive or act on a warning alone. Registered with consent.</p>
 <div class="row" style="margin-bottom:.8rem"><input id="q" placeholder="Search by name or need" aria-label="Search people" style="flex:1 1 12rem" value="${esc(S.q)}"><button id="addbtn">+ Add a person</button></div>
 ${S.adding?`<form id="add" class="confirm"><div class="g2">
 <div><label for="a-name">Full name</label><input id="a-name" required></div><div><label for="a-age">Age</label><input id="a-age" type="number" min="1" max="120" required></div>
 <div><label for="a-flag">Main need</label><select id="a-flag"><option>Cannot walk unaided</option><option>Needs power for oxygen</option><option>Deaf</option><option>Blind</option><option>Bedridden</option><option>Cannot read</option><option>Lives alone</option></select></div>
-<div><label for="a-phone">Phone access</label><select id="a-phone">${Object.entries(PHL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+<div><label for="a-phone">Phone access</label><select id="a-phone">${Object.entries(PHONE_LABEL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
 <div><label for="a-lang">Language</label><select id="a-lang"><option value="il">Ilocano</option><option value="tl">Tagalog</option></select></div>
 <div><label for="a-zone">Hazard zone</label><select id="a-zone"><option value="3">High</option><option value="2">Moderate</option><option value="1">Low</option></select></div>
 <div><label for="a-home">Address or landmark</label><input id="a-home" required></div><div><label for="a-access">How to reach them</label><input id="a-access" placeholder="e.g. steep steps, no vehicle"></div><div><label for="a-tell">How to tell them</label><input id="a-tell" placeholder="e.g. deaf: use a flashlight" required></div><div><label for="a-fam">Family contact (optional)</label><input id="a-fam" placeholder="Name and number"></div>
 <div><label for="a-alert">Direct alert</label><select id="a-alert"><option value="auto">Automatic from needs and phone</option><option value="voice">Voice call</option><option value="sms">SMS</option><option value="none">None</option></select></div></div>
 <label style="display:flex;gap:.6rem;align-items:center;margin-top:.8rem;font-weight:400"><input type="checkbox" required> They (or their guardian) agreed to be listed and know they can leave anytime</label>
 <div class="row" style="margin-top:.8rem"><button class="pri">Save person</button><button type="button" id="addcancel">Cancel</button></div></form>`:''}
-<div class="stack">${S.res.filter(r=>!S.q||(r.name+' '+r.flags.join(' ')+' '+PHL[r.phone]).toLowerCase().includes(S.q.toLowerCase())).map(r=>`<button class="card" data-person="${r.id}" style="text-align:left;font-weight:400"><div class="row sp"><span class="name">${esc(r.name)}, ${r.age}</span><span class="tag" style="font-weight:700">${PHL[r.phone]}</span></div><div class="note">${esc(r.purok)} · ${esc(r.home)}</div><div>${r.flags.map(f=>`<span class="tag">${esc(f)}</span>`).join('')}</div><div class="note">Responder: <b>${esc(resp(r).name)}</b> · Direct alert: ${ALERT[r.alert]}</div></button>`).join('')||'<p class="note">No one matches that search.</p>'}</div>`,
+<div class="stack">${S.res.filter(r=>!S.q||(r.name+' '+r.flags.join(' ')+' '+PHONE_LABEL[r.phone]).toLowerCase().includes(S.q.toLowerCase())).map(r=>`<button class="card" data-person="${r.id}" style="text-align:left;font-weight:400"><div class="row sp"><span class="name">${esc(r.name)}, ${r.age}</span><span class="tag" style="font-weight:700">${PHONE_LABEL[r.phone]}</span></div><div class="note">${esc(r.purok)} · ${esc(r.home)}</div><div>${r.flags.map(f=>`<span class="tag">${esc(f)}</span>`).join('')}</div><div class="note">Responder: <b>${esc(responderFor(r).name)}</b> · Direct alert: ${ALERT_LABEL[r.alert]}</div></button>`).join('')||'<p class="note">No one matches that search.</p>'}</div>`,
 
+// Side sheet: activity log
 log:()=>`<p class="lead">Every decision, with the time.</p><ol class="log">${S.log.map(l=>`<li><span class="note mono">${l[0]}</span> ${esc(l[1])}</li>`).join('')}</ol>`,
 
+// Side sheet: settings
 settings:()=>`<div class="stack"><button id="reset">Start the demo over</button></div><p class="note" style="margin-top:1rem">All people, places, bulletins and replies in this demo are made up.</p>`
 };
 
+/* ========== KEEPING KEYBOARD FOCUS ========== */
 /* render() rebuilds the page, so remember which control had focus and give it back */
 function focusKey(){const a=document.activeElement,box=a&&a.closest('#sbody,#main,#bar,#ban,#sum');if(!box)return null;
  const at=[...a.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join(''),card=a.closest('.card');
@@ -354,22 +418,28 @@ function refocus(k){if(!k||document.activeElement!==document.body)return;const b
  if(!t||t.disabled){const c=[...box.querySelectorAll('.card')];t=k.card>=0&&c.length?c[Math.min(k.card,c.length-1)]:k.box==='sbody'?document.querySelector('.shead [data-close]'):$('steph')||$('start');if(t&&t.classList.contains('card')&&!t.matches('button'))t.tabIndex=-1}
  if(t)t.focus({preventScroll:true})}
 
+/* ========== UNDO ========== */
 /* Undo: remember statuses, teams and reply decisions before an action */
-const UF=['status','esc','team','stage','tA'];
-const snap=()=>({res:S.res.map(r=>UF.map(k=>r[k])),rep:S.rep.map(p=>p.done),fin:S.finished});
-function did(u,msg){S.undo={...u,msg}}
-function undo(){const u=S.undo;if(!u)return;u.res.forEach((v,i)=>UF.forEach((k,j)=>S.res[i][k]=v[j]));u.rep.forEach((d,i)=>S.rep[i].done=d);S.finished=u.fin;S.undo=null;log('Officer pressed Undo: '+u.msg)}
-const nowIs=r=>`${r.name}: ${ST[r.status][0]}`;
+const UNDO_FIELDS=['status','esc','team','stage','tA'];
+const takeSnapshot=()=>({res:S.res.map(r=>UNDO_FIELDS.map(k=>r[k])),rep:S.rep.map(p=>p.done),fin:S.finished});
+// Shows the Undo bar with a short message
+function offerUndo(u,msg){S.undo={...u,msg}}
+// Puts back the statuses from before the last action and logs it
+function undo(){const u=S.undo;if(!u)return;u.res.forEach((v,i)=>UNDO_FIELDS.forEach((k,j)=>S.res[i][k]=v[j]));u.rep.forEach((d,i)=>S.rep[i].done=d);S.finished=u.fin;S.undo=null;log('Officer pressed Undo: '+u.msg)}
+const statusText=r=>`${r.name}: ${STATUS[r.status][0]}`;
 const undoBar=()=>S.undo?`<div class="undo"><span>${esc(S.undo.msg)}</span><button id="undo">Undo</button></div>`:'';
 
-function stepView(){const k=S.step,i=STEPS.indexOf(k),why=left(k),nx=STEPS[i+1];
- return `<section class="panel step" aria-labelledby="steph"><h2 id="steph" tabindex="-1"><span>Step ${i+1} of 5</span>${TITLE[k]}</h2>${V[k]()}
+/* ========== DRAWING THE PAGE ========== */
+// The current step with its Next button, or the reason Next is locked
+function stepView(){const k=S.step,i=STEPS.indexOf(k),why=whatIsLeft(k),nx=STEPS[i+1];
+ return `<section class="panel step" aria-labelledby="steph"><h2 id="steph" tabindex="-1"><span>Step ${i+1} of 5</span>${TITLE[k]}</h2>${SCREENS[k]()}
 <div class="foot">${S.sheet?'':undoBar()}${why?`<p id="reason">${why}</p>`:''}${nx?`<button class="pri" id="next" ${why?'disabled aria-describedby="reason"':''}>Next: ${TITLE[nx]} →</button>`:S.finished&&!why?`<button class="red" id="end2">End response</button>`:`<button class="pri" id="finish" ${why?'disabled aria-describedby="reason"':''}>Finish: everyone is safe ✓</button>`}</div></section>`}
 
+// Redraws the whole page from S; called after every change
 function render(){
  document.body.classList.remove('printing');
  const key=focusKey(),on=!!S.started,tot=S.res.length,has=S.res.filter(isSafe).length,c=k=>S.res.filter(r=>r.status===k).length;
- $('sum').innerHTML=on?`<b class="t">Typhoon: ${has} of ${tot} safe or evacuated</b><span class="chips">${['rescue','unreach','wait','evac','safe'].map(k=>`<span class="chip"><span class="dot" style="background:${ST[k][1]}"></span>${ST[k][0]} <b>${c(k)}</b></span>`).join('')}</span>`
+ $('sum').innerHTML=on?`<b class="t">Typhoon: ${has} of ${tot} safe or evacuated</b><span class="chips">${['rescue','unreach','wait','evac','safe'].map(k=>`<span class="chip"><span class="dot" style="background:${STATUS[k][1]}"></span>${STATUS[k][0]} <b>${c(k)}</b></span>`).join('')}</span>`
  :`<p class="intro"><b>Is a typhoon coming?</b><br>Press the red button. The page will guide you through 5 steps, one at a time.</p><button class="start" id="start">START TYPHOON RESPONSE<small lang="tl">Simulan ang pagresponde sa bagyo</small></button>`;
  $('ban').hidden=$('bar').hidden=!on;
  $('ban').innerHTML=!on?'':S.endAsk?`<span>End the response? This clears everything, including people you added, and resets the demo.</span><span class="row"><button id="endno">Keep going</button><button class="ghost" id="endyes">Yes, end response</button></span>`
@@ -378,25 +448,30 @@ function render(){
  const inStep=r=>S.step==='replies'&&S.rep.some(p=>p.id===r.id&&p.done); /* team buttons already on their reply card */
  const need=S.res.filter(r=>r.status==='rescue'&&!r.team&&!inStep(r)),q=queue();
  const mapP=`<section class="panel" aria-label="Map"><div class="maph"><p class="lbl">Brgy. Sample · homes of registered people</p><span class="note">${S.bul.ok?'Signal No. '+esc(S.bul.f.level)+' · leave by '+esc(S.bul.f.by):'No bulletin confirmed yet'}</span></div>${map()}<p class="note" style="margin:.5rem 0 0">Numbers show who goes first. Tap a number to open that person. A letter beside a pin shows the assigned rescue team. Made-up map.</p></section>`;
- const listP=`<section class="panel" aria-label="${on?'Who goes first':'Registered people'}"><div class="maph" style="margin:0"><p class="lbl">${on?'Who goes first':`Registered people (${tot})`}</p>${!on?'<button class="linkb" data-open="people">Open list of people</button>':S.step!=='rank'&&canOpen('rank')?'<button class="linkb" data-open="rank">Why this order?</button>':''}</div><ol class="list">${q.map((r,i)=>`<li><button data-person="${r.id}"><span class="num" style="background:${col(r)}">${i+1}</span><span>${esc(r.name)}<small>${r.status?ST[r.status][0]:esc(r.flags[0])+' · '+PHL[r.phone]}</small></span></button></li>`).join('')}</ol></section>`;
+ const listP=`<section class="panel" aria-label="${on?'Who goes first':'Registered people'}"><div class="maph" style="margin:0"><p class="lbl">${on?'Who goes first':`Registered people (${tot})`}</p>${!on?'<button class="linkb" data-open="people">Open list of people</button>':S.step!=='rank'&&canOpen('rank')?'<button class="linkb" data-open="rank">Why this order?</button>':''}</div><ol class="list">${q.map((r,i)=>`<li><button data-person="${r.id}"><span class="num" style="background:${personColour(r)}">${i+1}</span><span>${esc(r.name)}<small>${r.status?STATUS[r.status][0]:esc(r.flags[0])+' · '+PHONE_LABEL[r.phone]}</small></span></button></li>`).join('')}</ol></section>`;
  $('main').className=on?'main on':'main';
  $('main').innerHTML=(need.length&&(S.step!=='status'||S.filt!=='all')?`<div class="urgent" role="alert"><span>${need.length} ${need.length>1?'people need':'person needs'} a rescue team: ${need.map(r=>esc(r.name.split(' ')[0])).join(', ')}</span><button data-person="${need[0].id}">Assign a team</button></div>`:'')
  +(on?stepView()+`<div class="side">${mapP}${listP}</div>`:mapP+listP);
- if(S.sheet){$('stitle').textContent=S.sheet==='person'?'Person #'+rankOf(S.res[S.pid]):TITLE[S.sheet];$('sbody').innerHTML=V[S.sheet]()+(S.sheet==='person'?undoBar():'')}
+ if(S.sheet){$('stitle').textContent=S.sheet==='person'?'Person #'+rankOf(S.res[S.pid]):TITLE[S.sheet];$('sbody').innerHTML=SCREENS[S.sheet]()+(S.sheet==='person'?undoBar():'')}
  $('shell').className=S.sheet?'open':'';
  document.querySelectorAll('.band,#ban,#bar,#main').forEach(x=>x.inert=!!S.sheet);
- const say=!on?'':(S.undo?S.undo.msg+'. ':'')+(left(S.step)||TITLE[S.step]+': done. Press '+(S.step==='status'?'Finish':'Next')+'.');if($('live').textContent!==say)$('live').textContent=say;
+ const say=!on?'':(S.undo?S.undo.msg+'. ':'')+(whatIsLeft(S.step)||TITLE[S.step]+': done. Press '+(S.step==='status'?'Finish':'Next')+'.');if($('live').textContent!==say)$('live').textContent=say;
  refocus(key);
 }
+// Open and close the side sheets
 function openSheet(k,pid){if(!S.sheet){lastFocus=document.activeElement;lastKey=focusKey()}S.sheet=k;if(pid!=null)S.pid=pid;S.reas=null;render();$('sbody').scrollTop=0;document.querySelector('.shead [data-close]').focus()}
 function closeSheet(){S.sheet=null;render();if(lastFocus&&lastFocus!==document.body&&document.contains(lastFocus))lastFocus.focus({preventScroll:true});else{document.activeElement.blur();refocus(lastKey)}}
 
+/* ========== EVENT HANDLERS ========== */
+// Keyboard: Escape closes sheets; Enter or Space opens a map pin
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.sheet)closeSheet();else if(S.endAsk){S.endAsk=false;render();$('end').focus()}}const g=e.target.closest&&e.target.closest('g[data-person]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSheet('person',+g.dataset.person)}});
+// Every click on the page comes through here
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-close]'))return closeSheet();
  const g=e.target.closest('[data-person]');if(g)return openSheet('person',+g.dataset.person);
  const o=e.target.closest('[data-open]');if(o)return STEPS.includes(o.dataset.open)?goStep(o.dataset.open):openSheet(o.dataset.open);
  const b=e.target.closest('button');if(!b)return;const r=S.res[b.dataset.for??S.pid];
+ // Starting, moving between steps, finishing and ending
  if(b.id==='start'){S.started=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});log('Typhoon response started');return goStep('bulletin')}
  if(b.dataset.step)return goStep(b.dataset.step);
  if(b.id==='next'){if(S.step==='rank'&&!S.ranked){S.ranked=true;log('Officer reviewed who goes first')}return goStep(STEPS[STEPS.indexOf(S.step)+1])}
@@ -404,40 +479,50 @@ document.addEventListener('click',e=>{
  if(b.id==='end'||b.id==='end2')return askEnd();
  if(b.id==='endno'){S.endAsk=false;render();return $('end').focus()}
  if(b.id==='endyes'){fresh();log('Response ended by officer; demo reset');render();scrollTo(0,0);return $('start').focus({preventScroll:true})}
+ // Larger text, reset, add a person
  if(b.id==='big'){b.setAttribute('aria-pressed',document.documentElement.classList.toggle('big'));return}
  if(b.id==='reset'){if(S.started)return askEnd();fresh();log('Demo started over');return render()}
  if(b.id==='addbtn'){S.adding=true;render();$('a-name').focus();return}
  if(b.id==='addcancel'){S.adding=false;return render()}
+ // Step 1: the officer marks each field; Next unlocks only when all are correct
  if(b.dataset.yn){document.querySelectorAll('[data-k]').forEach(i=>S.bul.f[i.dataset.k]=i.value);const K=b.dataset.key,was=S.bul.chk[K],val=S.bul.f[K]=S.bul.f[K].trim(),
    bad=!val?'empty':K==='level'&&!/^[1-5]$/.test(val)?'not a signal from 1 to 5':'',v=bad?'no':b.dataset.yn; /* empty fields and impossible signals can't be marked correct; the ranking uses the signal */S.bul.chk[K]=v;
-  if(v!==was)log(v==='ok'?`Officer marked ${FL[K]} correct: ${S.bul.f[K]||'(empty)'}`:`Officer marked ${FL[K]} ${bad||'wrong'} and is fixing it`);
+  if(v!==was)log(v==='ok'?`Officer marked ${FIELD_LABEL[K]} correct: ${S.bul.f[K]||'(empty)'}`:`Officer marked ${FIELD_LABEL[K]} ${bad||'wrong'} and is fixing it`);
   const all=Object.keys(S.bul.f).every(k=>S.bul.chk[k]==='ok');if(all&&!S.bul.ok)log('Officer checked and confirmed every bulletin field');if(!all)S.ranked=S.sent;S.bul.ok=all;render();if(v==='no'){const i=$('bf-'+b.dataset.key);i.focus();i.select()}return}
- if(b.id==='b-run'){S.bul.text=$('b-text').value;S.bul.f=parse(S.bul.text);S.bul.chk={};S.bul.ok=false;S.ranked=S.sent;S.t0=S.t0||Date.now();log('Bulletin received and read');return render()}
+ if(b.id==='b-run'){S.bul.text=$('b-text').value;S.bul.f=readBulletin(S.bul.text);S.bul.chk={};S.bul.ok=false;S.ranked=S.sent;S.t0=S.t0||Date.now();log('Bulletin received and read');return render()}
+ // Step 2: move someone up (a reason is required)
  if(b.dataset.pin){S.pinAsk=+b.dataset.pin;S.why='';render();$('why').focus();return}
  if(b.id==='pin-no'){S.pinAsk=null;return render()}
  if(b.id==='pin-ok'){const w=$('why').value.trim();if(!w)return $('why').focus();const p=S.res[S.pinAsk];p.pin=w;S.pinAsk=null;log(`Override: ${p.name} moved to top. Reason: ${w}`);return render()}
+ // Step 3: alerts go out only after the officer approves and confirms
  if(b.id==='asksend'){S.ask=true;return render()}
  if(b.id==='nosend'){S.ask=false;return render()}
  if(b.id==='send'){S.sent=true;S.ask=false;S.tA=Date.now();S.res.forEach(x=>x.status='wait');log(`Officer approved; responder lists and ${S.res.filter(x=>x.alert!=='none').length} direct alerts sent`);return render()}
- if(b.id==='rep'){S.rep=REPLIES.map(([id,text])=>({id,text,done:false}));log(`${S.rep.length} replies received`);return render()}
+ // Step 4: replies; plus Undo, Show score and Print list
+ if(b.id==='rep'){S.rep=SAMPLE_REPLIES.map(([id,text])=>({id,text,done:false}));log(`${S.rep.length} replies received`);return render()}
  if(b.id==='undo'){undo();return render()}
  if(b.id==='score'){S.score=!S.score;return render()}
  if(b.id==='printlist')return printList();
- if(b.id==='allsafe'){const u=snap();let n=0;S.rep.filter(p=>!p.done&&triage(p.text)[0]==='safe').forEach(p=>{p.done=true;setStatus(S.res[p.id],'safe','reply accepted by officer');if(S.res[p.id].status==='safe')n++});did(u,n+(n===1?' person':' people')+' marked Safe at home');return render()}
- if(b.dataset.acc){const u=snap(),p=S.rep[+b.dataset.acc];p.done=true;setStatus(S.res[p.id],b.dataset.st,'reply reviewed by officer');did(u,nowIs(S.res[p.id]));return render()}
+ if(b.id==='allsafe'){const u=takeSnapshot();let n=0;S.rep.filter(p=>!p.done&&sortReply(p.text)[0]==='safe').forEach(p=>{p.done=true;setStatus(S.res[p.id],'safe','reply accepted by officer');if(S.res[p.id].status==='safe')n++});offerUndo(u,n+(n===1?' person':' people')+' marked Safe at home');return render()}
+ if(b.dataset.acc){const u=takeSnapshot(),p=S.rep[+b.dataset.acc];p.done=true;setStatus(S.res[p.id],b.dataset.st,'reply reviewed by officer');offerUndo(u,statusText(S.res[p.id]));return render()}
+ // Step 5: filters, rescue teams, statuses and the simulated clock
  if(b.dataset.f){S.filt=b.dataset.f;render();return toStep()}
- if(b.dataset.team){const u=snap(),old=r.team;r.team=b.dataset.team;r.stage='assigned';r.tA=now().slice(0,5);S.reas=null;log(old?`${r.name}: moved from Team ${old} to Team ${r.team}`:`Team ${r.team} assigned to ${r.name} (${r.purok}, ${r.home})`);did(u,`Team ${r.team} assigned to ${r.name}`);return render()}
+ if(b.dataset.team){const u=takeSnapshot(),old=r.team;r.team=b.dataset.team;r.stage='assigned';r.tA=now().slice(0,5);S.reas=null;log(old?`${r.name}: moved from Team ${old} to Team ${r.team}`:`Team ${r.team} assigned to ${r.name} (${r.purok}, ${r.home})`);offerUndo(u,`Team ${r.team} assigned to ${r.name}`);return render()}
  if(b.dataset.reas){S.reas=+b.dataset.reas<0?null:+b.dataset.reas;return render()}
- if(b.hasAttribute('data-stage')){const u=snap(),n=NSTAGE[r.stage][0];if(n==='done')setStatus(r,'evac','rescued by Team '+r.team);else{r.stage=n;log(`Team ${r.team}: ${STAGE[n]} for ${r.name}`)}did(u,n==='done'?nowIs(r):`Team ${r.team} for ${r.name}: ${STAGE[n]}`);return render()}
- if(b.dataset.set){const u=snap();setStatus(r,b.dataset.set,'set by officer');did(u,nowIs(r));return render()}
+ if(b.hasAttribute('data-stage')){const u=takeSnapshot(),n=NEXT_STAGE[r.stage][0];if(n==='done')setStatus(r,'evac','rescued by Team '+r.team);else{r.stage=n;log(`Team ${r.team}: ${TEAM_STAGE[n]} for ${r.name}`)}offerUndo(u,n==='done'?statusText(r):`Team ${r.team} for ${r.name}: ${TEAM_STAGE[n]}`);return render()}
+ if(b.dataset.set){const u=takeSnapshot();setStatus(r,b.dataset.set,'set by officer');offerUndo(u,statusText(r));return render()}
  if(b.id==='tick'){S.undo=null;S.sim=Math.min(120,S.sim+30);S.res.filter(x=>x.status==='wait'||x.status==='unreach').forEach(x=>{x.esc=Math.min(3,x.esc+1);if(x.status==='wait')x.status='unreach';log(`No update about ${x.name}: passed to ${['','responder','backup responder','rescue team'][x.esc]}`)});return render()}
 });
 document.addEventListener('change',e=>{const k=e.target.dataset.chk;if(k){S.bul.chk[k]=e.target.checked;document.querySelectorAll('[data-k]').forEach(i=>S.bul.f[i.dataset.k]=i.value);render()}});
+// Typing: keep what was typed when the page redraws
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='b-text')S.bul.text=t.value;if(t.id==='why')S.why=t.value;if(t.dataset.k)S.bul.f[t.dataset.k]=t.value;
  if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(p,p)}});
+// Saving a new person
 document.addEventListener('submit',e=>{if(e.target.id!=='add')return;e.preventDefault();const v=id=>$(id).value.trim(),z=+v('a-zone');
  S.res.push({id:S.res.length,name:v('a-name'),age:+v('a-age'),flags:[v('a-flag')],phone:v('a-phone'),lang:v('a-lang'),family:v('a-fam'),tell:v('a-tell'),alert:v('a-alert')==='auto'?autoAlert([v('a-flag')],v('a-phone')):v('a-alert'),zone:z,need:2,diff:2,sup:1,status:S.sent?'wait':null,esc:0,pin:null,team:null,stage:null,tA:null,purok:'Purok '+z,home:v('a-home'),access:v('a-access')||'No notes yet',bring:'',x:[0,470,300,140][z]+Math.round(Math.random()*60-30),y:[0,250,215,100][z]+Math.round(Math.random()*40-20)});
  S.adding=false;log('Added with consent: '+v('a-name'));render()});
+
+/* ========== START THE DEMO ========== */
 function clock(){const d=new Date();$('date').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});$('time').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
 clock();setInterval(clock,15000);
 fresh();log('Demo opened with 10 made-up residents');render();

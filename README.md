@@ -18,6 +18,25 @@ There is nothing to install. An internet connection is only needed to load the f
 
 To try it, press **START TYPHOON RESPONSE**, then follow the five steps. The big button at the bottom of each step takes you to the next one.
 
+## How the demo works
+
+Everything is in one file, `index.html`. The design includes three AI jobs, and an officer checks each result before it is used:
+
+| AI job | Main function | What it does in the demo | Who decides |
+|---|---|---|---|
+| 1. Read the bulletin | `readBulletin()` | Finds the signal number, area, rainfall, hazards and landfall time using simple pattern matching. "Leave home by" is set to two hours before landfall. | The officer marks every field ✓ Correct or ✗ Wrong. |
+| 2. Rank who goes first | `score()` and `queue()` | Calculates a fixed formula: priority = hazard × need × difficulty − support, with need +1 if the person has no phone. | The officer reviews the order and can move someone up with a reason. |
+| 3. Sort the replies | `sortReply()` | Looks for Tagalog, Ilocano and English words, and sorts each reply into safe, evacuated, needs rescue or unclear. Urgent words are checked first. | The officer decides on every reply. |
+
+**What is simulated**
+
+- **The AI:** no AI model runs in this demo. Pattern matching stands in for jobs 1 and 3, and job 2 is a plain calculation.
+- **Messages:** no SMS is sent and no calls are made. The replies are written into the page.
+- **Time and weather:** "Demo: skip 30 minutes" stands in for waiting, and the weather at the top is fixed.
+- **Rescue teams:** the officer presses each team's progress by hand. There is no live tracking.
+
+The Ilocano and Tagalog messages are drafts for native speakers to check.
+
 ## Note: all data is fictional
 
 All people, places, bulletins, and replies in this demo are made up. It does not send real messages or use live weather data, and simple pattern matching stands in for the AI. Do not use it for real emergencies.
