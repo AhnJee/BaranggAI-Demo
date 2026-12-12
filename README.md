@@ -24,16 +24,16 @@ Everything is in one file, `index.html`. The design includes three AI jobs, and 
 
 | AI job | Main function | What it does in the demo | Who decides |
 |---|---|---|---|
-| 1. Read the bulletin | `readBulletin()` | Finds the signal number, area, rainfall, hazards and landfall time using simple pattern matching. "Leave home by" is set to two hours before landfall. | The officer marks every field ✓ Correct or ✗ Wrong. |
-| 2. Rank who goes first | `score()` and `queue()` | Calculates a fixed formula: priority = hazard × need × difficulty − support, with need +1 if the person has no phone. | The officer reviews the order and can move someone up with a reason. |
-| 3. Sort the replies | `sortReply()` | Looks for Tagalog, Ilocano and English words, and sorts each reply into safe, evacuated, needs rescue or unclear. Urgent words are checked first, and "not safe" stays unclear so the officer reads it. | The officer decides on every reply. |
+| 1. Read the bulletin | `readBulletin()` | Finds the signal number, area, rainfall, hazards and landfall time using simple pattern matching. If several signals are listed, it takes the one for Baguio or Benguet. "Leave home by" is set to two hours before landfall. | The officer marks every field ✓ Correct or ✗ Wrong. |
+| 2. Rank who goes first | `score()` and `queue()` | Calculates a fixed formula: priority = hazard × need × difficulty − support, with need +1 if the person has no phone. | The officer reviews the order and can move someone up with a reason, or undo the move. |
+| 3. Sort the replies | `sortReply()` | Looks for Tagalog, Ilocano and English words, and sorts each reply into safe, evacuated, needs rescue or unclear. Urgent words are checked first, and replies like "not safe" or "nobody answered" stay unclear so the officer reads them. | The officer decides on every reply. |
 
 **What is simulated**
 
 - **The AI:** no AI model runs in this demo. Pattern matching stands in for jobs 1 and 3, and job 2 is a plain calculation.
-- **Messages:** no SMS is sent and no calls are made. The replies are written into the page and arrive at random after 1 to 10 seconds.
+- **Messages:** no SMS is sent and no calls are made. The replies are written into the page and arrive at random after 1 to 10 seconds. If the bulletin or a person's details change after the alerts go out, the page shows the new version of each affected message, and the officer approves it before it counts as sent.
 - **Time and weather:** "Demo: skip 30 minutes" stands in for waiting, and the weather at the top is fixed.
-- **Rescue teams:** choosing a team shows the SMS it would get, with the words to reply with (OTW, DITO, SHELTER or WALA). The messages from the teams are made up and arrive after 3 to 7 seconds. The officer confirms each one, and each team does one rescue at a time. In the story, nobody is home when a team reaches Jun Castillo, so he is marked "Not found" until the officer learns where he is. There is no live tracking.
+- **Rescue teams:** choosing a team shows the SMS it would get. Each SMS asks for one thing at a time: OTW (on the way), then DITO (arrived), then SHELTER (brought to the shelter) or WALA (nobody home). A team sent to check on someone can also reply LIGTAS (safe at home). When the officer confirms a reply, the next question is sent; if the officer has not confirmed yet, "Demo: skip 30 minutes" shows it being sent automatically. The replies are made up and arrive after 3 to 7 seconds. Each team does one rescue at a time, and a team that is no longer needed is told not to go. In the story, nobody is home when a team reaches Jun Castillo, so he is marked "Not found" until the officer learns where he is. There is no live tracking.
 
 The Ilocano and Tagalog messages are drafts for native speakers to check.
 
