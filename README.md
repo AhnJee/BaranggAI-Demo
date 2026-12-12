@@ -26,7 +26,7 @@ Everything is in one file, `index.html`. The design includes three AI jobs, and 
 |---|---|---|---|
 | 1. Read the bulletin | `readBulletin()` | Finds the signal number, area, rainfall, hazards and landfall time using simple pattern matching. "Leave home by" is set to two hours before landfall. | The officer marks every field ✓ Correct or ✗ Wrong. |
 | 2. Rank who goes first | `score()` and `queue()` | Calculates a fixed formula: priority = hazard × need × difficulty − support, with need +1 if the person has no phone. | The officer reviews the order and can move someone up with a reason. |
-| 3. Sort the replies | `sortReply()` | Looks for Tagalog, Ilocano and English words, and sorts each reply into safe, evacuated, needs rescue or unclear. Urgent words are checked first. | The officer decides on every reply. |
+| 3. Sort the replies | `sortReply()` | Looks for Tagalog, Ilocano and English words, and sorts each reply into safe, evacuated, needs rescue or unclear. Urgent words are checked first, and "not safe" stays unclear so the officer reads it. | The officer decides on every reply. |
 
 **What is simulated**
 

@@ -244,7 +244,7 @@ const SAMPLE_REPLIES=[[1,'Nena 2'],[0,'Corazon: di makalabas, kasapulan ti tulon
 // DEMO: each reply arrives after a random 1 to 10 seconds (the same second means they pop up together); team messages take 3, 5 or 7
 const REPLY_MAX_SECONDS=10, TEAM_DELAYS=[3,5,7];
 // Words the demo looks for in replies (used by AI job 3). "1" means safe, "2" means needs rescue
-const URGENT_WORDS=['tulong','saklolo','gumuho','di makalabas','saan a makaruar','danum','tubig',' baha ',' layus ','oxygen',' help ','2'],SAFE_WORDS=['1','ligtas','nasayaat',' ok ','ayos'],EVAC_WORDS=['evacuation','evac','center','centre','sentro'];
+const URGENT_WORDS=['tulong','saklolo','gumuho','di makalabas','saan a makaruar','danum','tubig',' baha ',' layus ','oxygen',' help ','2'],SAFE_WORDS=['1','ligtas','natalged','nasayaat',' ok ','ayos'],EVAC_WORDS=['evacuation','evac','center','centre','sentro'],NOT_WORDS=[' hindi ',' di ',' saan ',' not '];
 // Names of the bulletin fields, the five steps and the screen titles
 const FIELD_LABEL={level:'Signal number',area:'Area',rain:'Rainfall',hazard:'Hazards',time:'Landfall',by:'Leave home by'};
 const STEPS=['bulletin','rank','notify','replies','status'];
@@ -323,9 +323,10 @@ function messageBox(key){const name=esc(messageName(key)),edited=!!S.edits[key];
 
 /* ========== AI JOB 3: REPLY SORTING ========== */
 // Sorts a reply into rescue, evac, safe or wait (unclear). Urgent words are checked first, so urgency wins
+// "Not safe" or "not at the center" is never sorted as safe or evacuated: it stays unclear so the officer reads it
 // DEMO: simple pattern matching. The real system would use an AI model here.
 function sortReply(t){t=t.replace(/^[A-Za-z]+[:,]?\s+(?=\S)/,m=>S.res.some(r=>r.name.split(' ')[0].toLowerCase()===m.trim().replace(/[:,]/,'').toLowerCase())?'':m);const x=' '+t.toLowerCase().replace(/[^\p{L}\d]+/gu,' ')+' ',hit=a=>a.filter(k=>k.length===1?x.trim()===k:x.includes(k));const u=hit(URGENT_WORDS),s=hit(SAFE_WORDS),e=hit(EVAC_WORDS);
- if(u.length)return['rescue',u];if(e.length)return['evac',e];if(s.length)return['safe',s];return['wait',[]]}
+ const not=hit(NOT_WORDS);if(u.length)return['rescue',u];if(not.length&&(e.length||s.length))return['wait',[...not,...e,...s]];if(e.length)return['evac',e];if(s.length)return['safe',s];return['wait',[]]}
 // Changes a person's status and logs it. Needs rescue is never lowered to safe here
 function setStatus(r,st,why){if(r.status==='rescue'&&!['rescue','evac'].includes(st)){log(`Kept ${r.name} at Needs rescue: urgency is never lowered without a rescue`);return}
  if(st==='rescue'&&r.stage==='done'){r.team=null;r.stage=null}
@@ -608,6 +609,9 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='b-text')S.bul.
 document.addEventListener('submit',e=>{if(e.target.id!=='add')return;e.preventDefault();const v=id=>$(id).value.trim(),z=+v('a-zone');
  S.res.push({id:S.res.length,name:v('a-name'),age:+v('a-age'),flags:[v('a-flag')],phone:v('a-phone'),lang:v('a-lang'),family:v('a-fam'),tell:v('a-tell'),alert:v('a-alert')==='auto'?autoAlert([v('a-flag')],v('a-phone')):v('a-alert'),zone:z,need:2,diff:2,sup:1,status:S.sent?'wait':null,esc:0,pin:null,team:null,stage:null,tA:null,active:false,msgReady:false,waiting:false,waitId:0,purok:'Purok '+z,home:v('a-home'),access:v('a-access')||'No notes yet',bring:'',x:[0,470,300,140][z]+Math.round(Math.random()*60-30),y:[0,250,215,100][z]+Math.round(Math.random()*40-20)});
  S.adding=false;log('Added with consent: '+v('a-name'));render()});
+
+// Asks before a refresh or closed tab wipes an active response
+addEventListener('beforeunload',e=>{if(S.started){e.preventDefault();e.returnValue=''}});
 
 /* ========== START THE DEMO ========== */
 function clock(){const d=new Date();$('date').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});$('time').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
