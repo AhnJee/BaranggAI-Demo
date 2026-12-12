@@ -241,8 +241,8 @@ const NEXT_STAGE={assigned:['enroute','Mark as on the way','On our way.'],enrout
 // Made-up bulletin and replies used to play through the demo
 const SAMPLE_BULLETIN='SAMPLE BULLETIN (made up, for demo)\nTropical Cyclone Wind Signal No. 3 is raised over Benguet including Baguio City.\nHeavy to intense rainfall of 100-200 mm is expected within 24 hours.\nRain-induced landslides and flash floods are likely in mountainous areas.\nLandfall is expected at 6:00 PM.';
 const SAMPLE_REPLIES=[[1,'Nena 2'],[0,'Corazon: di makalabas, kasapulan ti tulong'],[4,'Rosa: nasayaat, adda kami ditoy evacuation center kadua ni Mila'],[6,'Ana 1'],[5,'Tomas 1'],[3,'Carmen ok na, nasa bahay ng anak'],[7,'Jun 2'],[8,'Lito 1']];
-// DEMO: seconds until each reply or team message arrives, dealt out at random; equal numbers pop up together
-const REPLY_DELAYS=[3,3,3,5,5,5,7,7], TEAM_DELAYS=[3,5,7];
+// DEMO: each reply arrives after a random 1 to 10 seconds (the same second means they pop up together); team messages take 3, 5 or 7
+const REPLY_MAX_SECONDS=10, TEAM_DELAYS=[3,5,7];
 // Words the demo looks for in replies (used by AI job 3). "1" means safe, "2" means needs rescue
 const URGENT_WORDS=['tulong','saklolo','gumuho','di makalabas','saan a makaruar','danum','tubig',' baha ',' layus ','oxygen',' help ','2'],SAFE_WORDS=['1','ligtas','nasayaat',' ok ','ayos'],EVAC_WORDS=['evacuation','evac','center','centre','sentro'];
 // Names of the bulletin fields, the five steps and the screen titles
@@ -364,8 +364,8 @@ function updateTeams(){S.res.forEach(r=>{if(r.active&&!(r.team&&r.status==='resc
 function waitForTeam(r){const session=S,id=++r.waitId;r.waiting=true;
  setTimeout(()=>{if(S!==session||r.waitId!==id)return;r.waiting=false;r.msgReady=true;log(`Message from Team ${r.team} about ${r.name}: ${NEXT_STAGE[r.stage][2]}`);showArrival()},1000*TEAM_DELAYS[Math.floor(Math.random()*TEAM_DELAYS.length)])}
 // DEMO: the responders' replies arrive in random groups. The real system would receive SMS replies here
-function startReplies(){const session=S,delays=[...REPLY_DELAYS].sort(()=>Math.random()-.5);S.repLeft=SAMPLE_REPLIES.length;log("Waiting for the responders' replies");
- new Set(REPLY_DELAYS).forEach(sec=>setTimeout(()=>{if(S!==session)return;
+function startReplies(){const session=S,delays=SAMPLE_REPLIES.map(()=>1+Math.floor(Math.random()*REPLY_MAX_SECONDS));S.repLeft=SAMPLE_REPLIES.length;log("Waiting for the responders' replies");
+ new Set(delays).forEach(sec=>setTimeout(()=>{if(S!==session)return;
   SAMPLE_REPLIES.forEach(([id,text],i)=>{if(delays[i]!==sec)return;S.rep.push({id,text,done:false});S.repLeft--;log(`Reply received from ${responderFor(S.res[id]).name} about ${S.res[id].name}`)});
   S.arrivedAt=Date.now();showArrival()},sec*1000))}
 // Redraws after something arrives, without moving the card the officer is reading or interrupting a press

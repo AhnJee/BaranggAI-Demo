@@ -31,7 +31,7 @@ Everything is in one file, `index.html`. The design includes three AI jobs, and 
 **What is simulated**
 
 - **The AI:** no AI model runs in this demo. Pattern matching stands in for jobs 1 and 3, and job 2 is a plain calculation.
-- **Messages:** no SMS is sent and no calls are made. The replies are written into the page and arrive at random after 3 to 7 seconds.
+- **Messages:** no SMS is sent and no calls are made. The replies are written into the page and arrive at random after 1 to 10 seconds.
 - **Time and weather:** "Demo: skip 30 minutes" stands in for waiting, and the weather at the top is fixed.
 - **Rescue teams:** the messages from the teams are made up and arrive after 3 to 7 seconds. The officer confirms each one, and each team does one rescue at a time. There is no live tracking.
 
