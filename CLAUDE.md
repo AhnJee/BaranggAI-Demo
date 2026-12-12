@@ -22,3 +22,8 @@ A barangay disaster dashboard (typhoon and flood only; no heat) for people who c
 - Keep the honesty notes: the demo uses pattern matching in place of the AI, and the Ilocano/Tagalog wording is a draft for native speakers to check.
 - Plain English in the UI; Tagalog/Ilocano only in messages.
 - After any change: check there are no console errors and the full flow still works, then commit with a short clear message. Ask before pushing.
+- Do only what is asked. If you think something else should change, suggest it first and wait for a yes.
+- Never remove the human checkpoints: the officer checks every bulletin field, approves before any alert is sent, and urgency is never lowered automatically. Simplify them, don't skip them.
+- Keep the explainable priority score available (it can sit behind a "Show score" button). It is part of our responsible-AI pitch.
+- No UI translations (Filipino/Ilocano) until a native speaker has checked them.
+- Don't add accounts, logins or messages to residents beyond the direct alerts already described.
