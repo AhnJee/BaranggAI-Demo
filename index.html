@@ -289,7 +289,7 @@ const V={
 bulletin:()=>{const lock=S.bul.ok&&S.sent;return `<p class="lead">Paste the official bulletin, then check what the AI read.</p>
 <label for="b-text">Official bulletin</label><textarea id="b-text">${esc(S.bul.text)}</textarea><button class="pri" id="b-run" style="margin:.6rem 0 1rem;width:100%">Read this bulletin</button>
 ${S.bul.f?`<div class="card"><div class="row sp"><b>Is each field correct?</b><span class="note">${Object.keys(S.bul.f).filter(k=>S.bul.chk[k]==='ok').length} of ${Object.keys(S.bul.f).length} marked correct</span></div>
-${Object.entries(S.bul.f).map(([k,v])=>{const st=S.bul.chk[k]||'';return `<div class="chk ${st}"><span class="k">${FL[k]}</span><input type="text" id="bf-${k}" data-k="${k}" value="${esc(v)}" aria-label="${FL[k]}" ${lock||st!=='no'?'readonly':''}>${lock?'':`<div class="yn" role="group" aria-label="${FL[k]}"><button class="ok" data-yn="ok" data-key="${k}" aria-pressed="${st==='ok'}">✓ Correct</button><button class="no" data-yn="no" data-key="${k}" aria-pressed="${st==='no'}">✗ Wrong</button></div>`}${st==='no'&&!lock?`<p class="note" style="width:100%;margin:0;color:var(--r)">Type the right value, then press ✓ Correct.</p>`:''}</div>`}).join('')}
+${Object.entries(S.bul.f).map(([k,v])=>{const st=S.bul.chk[k]||'';return `<div class="chk ${st}"><span class="k">${FL[k]}</span><input type="text" id="bf-${k}" data-k="${k}" value="${esc(v)}" aria-label="${FL[k]}" ${lock||st!=='no'?'readonly':''}>${lock?'':`<div class="yn" role="group" aria-label="${FL[k]}"><button class="ok" data-yn="ok" data-key="${k}" aria-pressed="${st==='ok'}">✓ Correct</button><button class="no" data-yn="no" data-key="${k}" aria-pressed="${st==='no'}">✗ Wrong</button></div>`}${st==='no'&&!lock?`<p class="note" style="width:100%;margin:0;color:var(--r)">${v.trim()?'Type the right value':'This is empty. Type the value or “not stated”'}, then press ✓ Correct.</p>`:''}</div>`}).join('')}
 ${S.bul.ok?`<p style="color:var(--g);font-weight:700;margin:.8rem 0 0">✓ Every field checked by officer</p>`:''}</div>`:''}
 <p class="note">Demo: simple pattern matching stands in for the AI.</p>`},
 
@@ -408,9 +408,9 @@ document.addEventListener('click',e=>{
  if(b.id==='reset'){if(S.started)return askEnd();fresh();log('Demo started over');return render()}
  if(b.id==='addbtn'){S.adding=true;render();$('a-name').focus();return}
  if(b.id==='addcancel'){S.adding=false;return render()}
- if(b.dataset.yn){document.querySelectorAll('[data-k]').forEach(i=>S.bul.f[i.dataset.k]=i.value);const K=b.dataset.key,v=b.dataset.yn,was=S.bul.chk[K];S.bul.chk[K]=v;
-  if(v!==was)log(v==='ok'?`Officer marked ${FL[K]} correct: ${S.bul.f[K]||'(empty)'}`:`Officer marked ${FL[K]} wrong and is fixing it`);
-  const all=Object.keys(S.bul.f).every(k=>S.bul.chk[k]==='ok');if(all&&!S.bul.ok)log('Officer checked and confirmed every bulletin field');if(!all)S.ranked=S.sent;S.bul.ok=all;render();if(b.dataset.yn==='no'){const i=$('bf-'+b.dataset.key);i.focus();i.select()}return}
+ if(b.dataset.yn){document.querySelectorAll('[data-k]').forEach(i=>S.bul.f[i.dataset.k]=i.value);const K=b.dataset.key,was=S.bul.chk[K],empty=!S.bul.f[K].trim(),v=empty?'no':b.dataset.yn; /* an empty field can't be marked correct */S.bul.chk[K]=v;
+  if(v!==was)log(v==='ok'?`Officer marked ${FL[K]} correct: ${S.bul.f[K]||'(empty)'}`:`Officer marked ${FL[K]} ${empty?'empty':'wrong'} and is fixing it`);
+  const all=Object.keys(S.bul.f).every(k=>S.bul.chk[k]==='ok');if(all&&!S.bul.ok)log('Officer checked and confirmed every bulletin field');if(!all)S.ranked=S.sent;S.bul.ok=all;render();if(v==='no'){const i=$('bf-'+b.dataset.key);i.focus();i.select()}return}
  if(b.id==='b-run'){S.bul.text=$('b-text').value;S.bul.f=parse(S.bul.text);S.bul.chk={};S.bul.ok=false;S.ranked=S.sent;S.t0=S.t0||Date.now();log('Bulletin received and read');return render()}
  if(b.dataset.pin){S.pinAsk=+b.dataset.pin;S.why='';render();$('why').focus();return}
  if(b.id==='pin-no'){S.pinAsk=null;return render()}
