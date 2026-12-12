@@ -69,7 +69,11 @@ h1{font:600 clamp(2rem,4.4vw,2.9rem)/1 Oswald,sans-serif;margin:0;letter-spacing
 .bar .done .sn{background:var(--g);border-color:var(--g);color:#fff}
 .bar button[aria-current=step]{background:var(--navy);color:#fff}
 .bar button[aria-current=step] .sn{border-color:#fff}
-.main.on{grid-template-columns:minmax(0,1.65fr) minmax(19rem,1fr);margin-top:0}
+.main.on{grid-template-columns:minmax(0,1.65fr) minmax(19rem,1fr);margin-top:0;min-height:calc(100vh - 9rem)}
+.main.on.wide{grid-template-columns:minmax(0,1fr)}
+.main.on.solo{grid-template-columns:minmax(0,52rem);justify-content:center}
+.cols{display:grid;gap:0 22px;align-items:start}.cols h3{margin-top:.6rem}
+@media(min-width:861px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .side{display:grid;gap:22px}
 .side .map text{font-size:20px}.side .map g[data-person] circle{r:22px}.side .map g[data-person] text{font-size:21px;transform:translateY(1.5px)}
 #steph:focus{outline:none}
@@ -220,7 +224,8 @@ const autoAlert=(flags,phone)=>phone==='none'?'none':flags.some(f=>/Blind|Low vi
 // Rescue teams (separate from the responders) and the stages of a rescue
 const TEAMS=[{id:'A',crew:'Kagawad Tess + 2 tanods',kit:'Stretcher, carry chair'},{id:'B',crew:'3 fire volunteers',kit:'Rescue van, rope'},{id:'C',crew:'2 barangay volunteers + BHW nurse',kit:'Flashlights, first aid'}];
 const TEAM_STAGE={assigned:'Assigned',enroute:'On the way',arrived:'Arrived'};
-const NEXT_STAGE={assigned:['enroute','Team is on the way'],enroute:['arrived','Team has arrived'],arrived:['done','Rescued: now evacuated']};
+// Next stage of a rescue: [stage, button the officer presses, made-up message from the team]
+const NEXT_STAGE={assigned:['enroute','Mark as on the way','On our way.'],enroute:['arrived','Mark as arrived','We have arrived.'],arrived:['done','Mark as evacuated','We are at the shelter now.']};
 // Made-up bulletin and replies used to play through the demo
 const SAMPLE_BULLETIN='SAMPLE BULLETIN (made up, for demo)\nTropical Cyclone Wind Signal No. 3 is raised over Benguet including Baguio City.\nHeavy to intense rainfall of 100-200 mm is expected within 24 hours.\nRain-induced landslides and flash floods are likely in mountainous areas.\nLandfall is expected at 6:00 PM.';
 const SAMPLE_REPLIES=[[1,'Nena 2'],[0,'Corazon: di makalabas, kasapulan ti tulong'],[4,'Rosa: nasayaat, adda kami ditoy evacuation center kadua ni Mila'],[6,'Ana 1'],[5,'Tomas 1'],[3,'Carmen ok na, nasa bahay ng anak'],[7,'Jun 2'],[8,'Lito 1']];
@@ -299,7 +304,7 @@ const isSafe=r=>r.status==='safe'||r.status==='evac';
 function whatIsLeft(k){const n=(c,one,many)=>c+' '+(c===1?one:many);
  if(k==='bulletin'){const f=S.bul.f;if(S.bul.ok)return '';if(!f)return 'First, press “Read this bulletin”.';const c=Object.keys(f).filter(x=>S.bul.chk[x]!=='ok').length;return n(c,'field','fields')+' left to mark ✓ Correct.'}
  if(k==='rank')return S.bul.ok?'':'Check the bulletin first.';
- if(k==='notify')return S.sent?'':!S.bul.ok?'Check the bulletin first.':S.ask?'Press “Yes, send now” to send the alerts.':'First, press “Click to Approve and Send Alerts”.';
+ if(k==='notify')return S.sent?'':!S.bul.ok?'Check the bulletin first.':S.ask?'Press “Yes, send now” to send the alerts.':'Read the messages, then press “Click to Approve and Send Alerts” below them.';
  if(k==='replies'){if(!S.sent)return 'Send the alerts first.';if(!S.rep.length)return 'First, press “Show incoming replies”.';const c=S.rep.filter(p=>!p.done).length;return c?n(c,'reply','replies')+' left to decide.':''}
  if(!S.sent)return 'Send the alerts first.';const c=S.res.filter(r=>!isSafe(r)).length;return c?n(c,'person is','people are')+' not yet safe or evacuated.':''}
 // Is this step finished, and may the officer open it?
@@ -315,9 +320,12 @@ function askEnd(){S.sheet=null;S.endAsk=true;render();scrollTo(0,$('ban').getBou
 const teamBtns=r=>TEAMS.filter(t=>t.id!==r.team).map(t=>{const k=S.res.filter(x=>x.team===t.id&&x.stage!=='done').length;return`<button class="red" data-team="${t.id}" data-for="${r.id}">Team ${t.id} · ${k?k+' active':'free'}</button>`}).join('');
 /* a reply is settled once decided and, if it needs rescue, a team is assigned */
 const settled=p=>p.done&&!(S.res[p.id].status==='rescue'&&!S.res[p.id].team);
+/* the team's latest (simulated) message with the button that confirms it */
+function teamUpdate(r,forId){const [,label,message]=NEXT_STAGE[r.stage];
+ return `<div class="sms" style="width:100%"><span class="note">Message from Team ${r.team} (simulated)</span><br><b>“${message}”</b></div><button class="pri" data-stage ${forId?`data-for="${r.id}"`:''}>${label}</button>`}
 /* next action for one person, shown on their card in step 5 */
 function nextActions(r){if(isSafe(r))return '';
- if(r.status==='rescue')return r.team?`<button class="pri" data-stage data-for="${r.id}">${NEXT_STAGE[r.stage][1]}</button>`:`<b style="width:100%">Assign a rescue team:</b>${teamBtns(r)}`;
+ if(r.status==='rescue')return r.team?teamUpdate(r,true):`<b style="width:100%">Assign a rescue team:</b>${teamBtns(r)}`;
  return ['safe','evac','rescue'].map(k=>`<button data-set="${k}" data-for="${r.id}" style="border:2px solid ${STATUS[k][1]};color:${STATUS[k][1]}">${STATUS[k][0]}</button>`).join('')}
 
 /* plain-language reasons for a person's place in the list; the score itself is behind "Show score" */
@@ -357,11 +365,13 @@ ${S.score?`<div class="note">hazard ${c.hz} (${ZONE[r.zone]} zone × ${signalStr
 ${r.pin?'':S.pinAsk===r.id?`<div class="row" style="margin-top:.5rem"><input id="why" value="${esc(S.why)}" aria-label="Reason for moving up" placeholder="Reason for moving up (required)" style="flex:1 1 12rem"><button class="pri" id="pin-ok">Save</button><button id="pin-no">Cancel</button></div>`:`<button class="linkb" data-pin="${r.id}" style="margin-top:.3rem">Move to top…</button>`}</div></div></div>`}).join('')}</div>`,
 
 // Step 3: Send alerts
-notify:()=>{const P=Object.keys(RESPONDERS).filter(p=>S.res.some(r=>r.purok===p)),D=queue().filter(r=>r.alert!=='none');return !S.bul.ok?blocked('Check the bulletin first.','bulletin'):`${S.sent?`<div class="confirm" style="border-color:var(--g)"><b style="color:var(--g)">Sent: ${P.length} responder lists and ${D.length} direct alerts.</b> Bulletin to approved alerts: <b>${dur(S.tA-S.t0)}</b></div>`:S.ask?`<div class="confirm"><p style="margin:0 0 .4rem"><b>Send ${P.length} responder lists and ${D.length} direct alerts now?</b></p><p class="note" style="margin:0 0 .7rem">Responders get SMS, then an automatic call if they don't reply in 10 minutes; then their backup. Direct alerts go out once, by voice call or SMS.</p><div class="row"><button class="pri" id="send">Yes, send now</button><button id="nosend">Not yet</button></div></div>`:`<button class="pri" id="asksend" style="width:100%;margin-bottom:1rem;min-height:3.2rem">Click to Approve and Send Alerts</button>`}
+notify:()=>{const P=Object.keys(RESPONDERS).filter(p=>S.res.some(r=>r.purok===p)),D=queue().filter(r=>r.alert!=='none');return !S.bul.ok?blocked('Check the bulletin first.','bulletin'):`<div class="cols"><section>
 <h3>To barangay responders (${P.length})</h3><div class="stack">${P.map(p=>`<div class="card"><div class="row sp"><span class="name">${esc(RESPONDERS[p].name)} · ${p}</span><span class="tag">${responderPeople(p).length} people</span></div><div class="note" style="margin:.15rem 0 .5rem">Backup: ${esc(RESPONDERS[p].backup)} · ${LANG[RESPONDERS[p].lang]}</div><div class="sms">${esc(responderMessage(p))}</div></div>`).join('')}</div>
-<h3>Direct alerts to residents (${D.length})</h3><p class="note" style="margin-top:0">${S.res.length-D.length} people have no own phone: their responder tells them in person.</p>
+</section><section><h3>Direct alerts to residents (${D.length})</h3><p class="note" style="margin-top:0">${S.res.length-D.length} people have no own phone: their responder tells them in person.</p>
 <div class="stack">${D.map(r=>`<div class="card"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="tag" style="font-weight:700">${ALERT_LABEL[r.alert]}</span></div><div class="note" style="margin:.15rem 0 .5rem">${esc(r.flags.join(', '))} · ${PHONE_LABEL[r.phone]} · ${LANG[r.lang]}</div><div class="sms">${esc(directAlert(r))}</div></div>`).join('')}</div>
-<p class="note">Ilocano and Tagalog wording is a draft.</p>`},
+</section></div>
+<p class="note">Ilocano and Tagalog wording is a draft.</p>
+${S.sent?`<div class="confirm" style="border-color:var(--g)"><b style="color:var(--g)">Sent: ${P.length} responder lists and ${D.length} direct alerts.</b> Bulletin to approved alerts: <b>${dur(S.tA-S.t0)}</b></div>`:S.ask?`<div class="confirm"><p style="margin:0 0 .4rem"><b>Send ${P.length} responder lists and ${D.length} direct alerts now?</b></p><p class="note" style="margin:0 0 .7rem">Responders get SMS, then an automatic call if they don't reply in 10 minutes; then their backup. Direct alerts go out once, by voice call or SMS.</p><div class="row"><button class="pri" id="send">Yes, send now</button><button id="nosend">Not yet</button></div></div>`:`<button class="pri" id="asksend" style="width:100%;min-height:3.2rem">Click to Approve and Send Alerts</button>`}`},
 
 // Step 4: Replies
 replies:()=>!S.sent?blocked('Send the alerts first.','notify'):`<p class="lead">Urgent replies come first. You decide each one.</p>
@@ -384,7 +394,7 @@ ${r.status?`<p style="margin:.2rem 0 .6rem"><span class="pill" style="background
 <dl class="kv"><dt>Address</dt><dd>${esc(r.purok)}, ${esc(r.home)}</dd><dt>Access</dt><dd>${esc(r.access)}</dd><dt>Bring</dt><dd>${esc(r.bring||'—')}</dd><dt>How to tell them</dt><dd>${esc(r.tell)}</dd><dt>Responder</dt><dd><b>${esc(responderFor(r).name)}</b> · backup ${esc(responderFor(r).backup)}</dd><dt>Family contact</dt><dd>${esc(r.family||'—')} <span class="note">(optional, no reply needed)</span></dd><dt>Direct alert</dt><dd>${ALERT_LABEL[r.alert]} · ${LANG[r.lang]}</dd><dt>Shelter</dt><dd>${esc(shelter(r))}</dd><dt>Priority</dt><dd>#${n} · score ${c.s} <span class="note">(hazard ${c.hz} × need ${c.nd}${r.phone==='none'?', +1 no phone':''} × difficulty ${r.diff} − support ${r.sup})</span></dd></dl>
 ${r.pin?`<p class="note" style="color:var(--o)">Moved up by officer: ${esc(r.pin)}</p>`:''}
 ${S.bul.ok?`<h3>In ${esc(responderFor(r).name)}'s list</h3><div class="sms">${esc((responderMessage(r.purok).split(' | ').find(x=>x.includes(respectfulName(r)+' ('))||'').replace(/^.*?: (?=#)/,''))}</div>${r.alert!=='none'?`<h3>Direct alert · ${ALERT_LABEL[r.alert]}</h3><div class="sms">${esc(directAlert(r))}</div>`:''}`:''}
-${!S.sent?'':r.status==='rescue'?`<h3>Rescue</h3><div class="card">${!r.team||S.reas===r.id?`<p style="margin:0 0 .4rem;font-weight:700">${r.team?'Move to another team:':'No team yet. Assign one:'}</p><div class="row">${teamBtns(r)}${r.team?`<button data-reas="-1">Cancel</button>`:''}</div>`:`<div class="row"><button class="pri" data-stage>${NEXT_STAGE[r.stage][1]}</button><button data-reas="${r.id}">Change team</button></div><p class="note" style="margin:.4rem 0 0">Already assigned, so no one else will be sent unless you change the team.</p>`}</div>`
+${!S.sent?'':r.status==='rescue'?`<h3>Rescue</h3><div class="card">${!r.team||S.reas===r.id?`<p style="margin:0 0 .4rem;font-weight:700">${r.team?'Move to another team:':'No team yet. Assign one:'}</p><div class="row">${teamBtns(r)}${r.team?`<button data-reas="-1">Cancel</button>`:''}</div>`:`<div class="row">${teamUpdate(r)}<button data-reas="${r.id}">Change team</button></div><p class="note" style="margin:.4rem 0 0">Already assigned, so no one else will be sent unless you change the team.</p>`}</div>`
 :`<h3>Set status</h3><div class="big4">${['safe','evac','rescue','unreach'].map(k=>`<button data-set="${k}" aria-pressed="${r.status===k}" style="border-color:${STATUS[k][1]};${r.status===k?'background:'+STATUS[k][1]:'color:'+STATUS[k][1]}">${STATUS[k][0]}</button>`).join('')}</div>`}`},
 
 // Side sheet: list of people and the add-a-person form
@@ -448,10 +458,12 @@ function render(){
  const inStep=r=>S.step==='replies'&&S.rep.some(p=>p.id===r.id&&p.done); /* team buttons already on their reply card */
  const need=S.res.filter(r=>r.status==='rescue'&&!r.team&&!inStep(r)),q=queue();
  const mapP=`<section class="panel" aria-label="Map"><div class="maph"><p class="lbl">Brgy. Sample · homes of registered people</p><span class="note">${S.bul.ok?'Signal No. '+esc(S.bul.f.level)+' · leave by '+esc(S.bul.f.by):'No bulletin confirmed yet'}</span></div>${map()}<p class="note" style="margin:.5rem 0 0">Numbers show who goes first. Tap a number to open that person. A letter beside a pin shows the assigned rescue team. Made-up map.</p></section>`;
- const listP=`<section class="panel" aria-label="${on?'Who goes first':'Registered people'}"><div class="maph" style="margin:0"><p class="lbl">${on?'Who goes first':`Registered people (${tot})`}</p>${!on?'<button class="linkb" data-open="people">Open list of people</button>':S.step!=='rank'&&canOpen('rank')?'<button class="linkb" data-open="rank">Why this order?</button>':''}</div><ol class="list">${q.map((r,i)=>`<li><button data-person="${r.id}"><span class="num" style="background:${personColour(r)}">${i+1}</span><span>${esc(r.name)}<small>${r.status?STATUS[r.status][0]:esc(r.flags[0])+' · '+PHONE_LABEL[r.phone]}</small></span></button></li>`).join('')}</ol></section>`;
- $('main').className=on?'main on':'main';
+ const listP=`<section class="panel" aria-label="Registered people"><div class="maph" style="margin:0"><p class="lbl">Registered people (${tot})</p><button class="linkb" data-open="people">Open list of people</button></div><ol class="list">${q.map((r,i)=>`<li><button data-person="${r.id}"><span class="num" style="background:${personColour(r)}">${i+1}</span><span>${esc(r.name)}<small>${r.status?STATUS[r.status][0]:esc(r.flags[0])+' · '+PHONE_LABEL[r.phone]}</small></span></button></li>`).join('')}</ol></section>`;
+ // Steps 2 and 5 use the map; step 3 is full width; steps 1 and 4 are centred
+ const withMap=S.step==='rank'||S.step==='status';
+ $('main').className=!on?'main':withMap?'main on':S.step==='notify'?'main on wide':'main on solo';
  $('main').innerHTML=(need.length&&(S.step!=='status'||S.filt!=='all')?`<div class="urgent" role="alert"><span>${need.length} ${need.length>1?'people need':'person needs'} a rescue team: ${need.map(r=>esc(r.name.split(' ')[0])).join(', ')}</span><button data-person="${need[0].id}">Assign a team</button></div>`:'')
- +(on?stepView()+`<div class="side">${mapP}${listP}</div>`:mapP+listP);
+ +(on?stepView()+(withMap?`<div class="side">${mapP}</div>`:''):mapP+listP);
  if(S.sheet){$('stitle').textContent=S.sheet==='person'?'Person #'+rankOf(S.res[S.pid]):TITLE[S.sheet];$('sbody').innerHTML=SCREENS[S.sheet]()+(S.sheet==='person'?undoBar():'')}
  $('shell').className=S.sheet?'open':'';
  document.querySelectorAll('.band,#ban,#bar,#main').forEach(x=>x.inert=!!S.sheet);
