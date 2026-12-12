@@ -16,7 +16,7 @@ University of the Cordilleras
 
 There is nothing to install. An internet connection is only needed to load the fonts.
 
-To try it, follow the **Next** button at the top of the page, starting with **Read the bulletin**.
+To try it, press **START TYPHOON RESPONSE**, then follow the five steps. The big button at the bottom of each step takes you to the next one.
 
 ## Note: all data is fictional
 
