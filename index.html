@@ -101,6 +101,8 @@ h1{font:600 clamp(2rem,4.4vw,2.9rem)/1 Oswald,sans-serif;margin:0;letter-spacing
 .list{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.15rem}
 .list button{width:100%;display:flex;align-items:center;gap:.8rem;background:transparent;border:0;border-radius:.6rem;padding:.3rem .4rem;font:400 1rem var(--mono);text-align:left;min-height:2.6rem}
 .list button:hover{background:var(--soft)}
+.why button{font-family:inherit;align-items:flex-start}.list.why small{font-size:.875rem;line-height:1.4}
+@media(min-width:861px){.cols+.sect .why{display:block;columns:2;column-gap:22px}.why li{break-inside:avoid}}
 .num{width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 1rem sans-serif;flex:none}
 .list small{display:block;font:400 .78rem "Atkinson Hyperlegible",sans-serif;color:var(--mut)}
 .linkb{background:#f3f4f0;border:1px solid #cfd3cc;border-radius:.55rem;padding:.3rem .75rem;min-height:2.3rem;color:var(--navy);font-weight:700;font-size:.875rem}
@@ -304,9 +306,12 @@ const outdatedCount=()=>Object.keys(S.edits).filter(isOutdated).length;
 const messageName=key=>{const [kind,id]=key.split(':');return kind==='responder'?RESPONDERS[id].name:S.res[+id].name};
 // One person's part of their responder's list (the whole message if the officer rewrote it)
 function listEntry(r){const text=currentMessage('responder:'+r.purok),part=text.split(' | ').find(x=>x.includes(respectfulName(r)+' ('));return part?part.replace(/^.*?: (?=#)/,''):text}
+// Context for editing: number, name, state and why they are in that place; tapping a row opens the person's details
+const whyList=(people,detail)=>`<ul class="list why">${people.map(r=>`<li><button data-person="${r.id}"><span class="num" style="background:${personColour(r)}">${rankOf(r)}</span><span><b>${esc(r.name)}, ${r.age}</b>${r.status?` · ${STATUS[r.status][0]}`:''}<small>${esc(reasons(r))}${r.pin?` · Moved up by officer: ${esc(r.pin)}`:''}${detail?`<br>${esc(r.access)} Bring: ${esc(r.bring||'—')}`:''}</small></span></button></li>`).join('')}</ul>`;
+const peopleInMessage=key=>{const [kind,id]=key.split(':');return kind==='responder'?responderPeople(id).map(([,r])=>r):[S.res[+id]]};
 // A message with its Edit button, or the text box while it is being edited
 function messageBox(key){const name=esc(messageName(key)),edited=!!S.edits[key];
- if(S.editing===key)return `<label for="msg">Message to ${name}</label><textarea id="msg">${esc(S.draft)}</textarea><div class="row" style="margin-top:.5rem"><button class="pri" id="msgsave">Save</button><button id="msgcancel">Cancel</button></div>`;
+ if(S.editing===key)return `<label for="msg">Message to ${name}</label><textarea id="msg">${esc(S.draft)}</textarea><div class="row" style="margin-top:.5rem"><button class="pri" id="msgsave">Save</button><button id="msgcancel">Cancel</button></div><p class="note" style="margin:.7rem 0 0"><b>Who this message is about</b></p>${whyList(peopleInMessage(key),true)}`;
  return `<div class="sms" style="white-space:pre-wrap">${esc(currentMessage(key))}</div>${isOutdated(key)?`<p class="stale">The bulletin or list changed after you edited this. Edit it again or use the original.</p>`:''}
 <div class="row" style="margin-top:.5rem">${S.sent?'':`<button class="linkb" data-edit="${key}" aria-label="Edit message to ${name}" ${S.editing?'disabled':''}>Edit message</button>${edited?`<button class="linkb" data-original="${key}" aria-label="Use original message to ${name}" ${S.editing?'disabled':''}>Use original</button>`:''}`}${edited?'<span class="tag edited">Edited by officer</span>':''}</div>`}
 
@@ -393,6 +398,7 @@ notify:()=>{const P=Object.keys(RESPONDERS).filter(p=>S.res.some(r=>r.purok===p)
 <section class="sect"><h3>Direct alerts to residents (${D.length})</h3><div class="sbox"><p class="note" style="margin-top:0">${S.res.length-D.length} people have no own phone: their responder tells them in person.</p>
 <div class="stack">${D.map(r=>`<div class="card"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="tag" style="font-weight:700">${ALERT_LABEL[r.alert]}</span></div><div class="note" style="margin:.15rem 0 .5rem">${esc(r.flags.join(', '))} · ${PHONE_LABEL[r.phone]} · ${LANG[r.lang]}</div>${messageBox('resident:'+r.id)}</div>`).join('')}</div>
 </div></section></div>
+<section class="sect"><h3>Who goes first and why (${S.res.length})</h3><div class="sbox">${whyList(queue())}</div></section>
 <p class="note">Ilocano and Tagalog wording is a draft.</p>
 ${S.sent?`<div class="confirm" style="border-color:var(--g)"><b style="color:var(--g)">Sent: ${P.length} responder lists and ${D.length} direct alerts.</b> Bulletin to approved alerts: <b>${dur(S.tA-S.t0)}</b></div>`:S.ask&&!S.editing&&!outdatedCount()?`<div class="confirm"><p style="margin:0 0 .4rem"><b>Send ${P.length} responder lists and ${D.length} direct alerts now?</b></p><p class="note" style="margin:0 0 .7rem">Responders get SMS, then an automatic call if they don't reply in 10 minutes; then their backup. Direct alerts go out once, by voice call or SMS.</p><div class="row"><button class="pri" id="send">Yes, send now</button><button id="nosend">Not yet</button></div></div>`:`<button class="pri" id="asksend" ${S.editing||outdatedCount()?'disabled':''} style="width:100%;min-height:3.2rem">Click to Approve and Send Alerts</button>`}`},
 
