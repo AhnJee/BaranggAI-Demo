@@ -5,15 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ingat BarangAI Demo</title>
 <meta name="description" content="Interactive demo of Ingat BarangAI, a barangay dashboard for people who cannot receive or act on typhoon warnings alone: seniors, persons with disability, people without a phone. Map of homes, AI-ranked list of who goes first, bulletin check, one ranked SMS list per barangay responder, direct alerts to residents by voice call or SMS based on their needs, responder replies and a status board with rescue teams. Synthetic data.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%232c4867'/%3E%3Cpath d='M9 23 24 10l15 13M13 20v18h22V20' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2317223b'/%3E%3Cpath d='M9 23 24 10l15 13M13 20v18h22V20' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Courier+Prime:wght@400;700&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=League+Spartan:wght@700&display=swap" rel="stylesheet">
 <style>
-/* VOICE calm control room for a barangay officer
-   PICTURE one START button, then one guided step at a time: red banner, step bar, current step in the centre, map and ranked list beside it; details open in a side sheet
-   COLOUR navy #2c4867 band, cool grey page, warm off-white cards, PAGASA-style status colours
-   TYPE Oswald title, Courier Prime labels and names, Atkinson Hyperlegible for reading text */
-:root{color-scheme:light;--navy:#2c4867;--navy2:#22394f;--page:#d3d8e0;--card:#fdfcf6;--ink:#16202b;--mut:#56626e;--line:#d9dcd6;--soft:#eef0ec;--r:#d93636;--o:#b35309;--b:#2563c9;--g:#1a7842;--v:#7a3f9d;--gr:#5f6b67;--y:#f2c200;--mono:"Courier Prime",ui-monospace,monospace}
+/* LOOK navy sidebar, pale page, white cards with a light blue edge; red is kept for warnings and the START button
+   PAGES Dashboard, Hazard Map, Alerts & Announcements (the 5 guided steps), Residents, Evacuation Centers, Reports, Settings
+   TYPE League Spartan for titles, Atkinson Hyperlegible for everything people read */
+:root{color-scheme:light;--deep:#17223b;--navy:#1f3f7f;--page:#f4f6fc;--card:#fff;--ink:#17223b;--mut:#51607a;--line:#d3dfee;--soft:#edf2f9;--edge:#c5def5;--r:#c8102e;--o:#b35309;--b:#2563c9;--g:#1a7842;--v:#7a3f9d;--gr:#5f6b7c;--y:#f2c200;--head:"League Spartan","Atkinson Hyperlegible",system-ui,sans-serif;--sh:0 3px 8px rgba(23,34,59,.16)}
 html{font-size:100%;scroll-padding:7rem 0 9rem}html.big{font-size:118%}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
@@ -22,74 +21,113 @@ button{cursor:pointer;min-height:2.75rem;border-radius:.6rem;border:1px solid va
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
 button.red{background:var(--r);color:#fff;border-color:var(--r)}
-button.busy{color:var(--mut);border:2px dashed #8a948f}
+button.busy{color:var(--mut);border:2px dashed #8594ad}
 .card.settled{background:var(--soft)}.card.settled .sms{background:#fff}
 .urgent.upd{background:var(--ink)}.urgent.upd button{color:var(--ink)}
-fieldset{border:1px solid #c9cdc6;border-radius:.55rem;margin:.7rem 0 0;padding:.4rem .8rem .6rem}legend{font-size:.875rem;font-weight:700}
+fieldset{border:1px solid #b9c7da;border-radius:.55rem;margin:.7rem 0 0;padding:.4rem .8rem .6rem}legend{font-size:.875rem;font-weight:700}
 .needs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr));gap:.2rem .8rem}.needs label,label.ck{display:flex;gap:.6rem;align-items:center;font-weight:400;font-size:.95rem;margin:0;min-height:2.2rem}
 .arrivals{font-weight:700;margin:0 0 .8rem}
 .waiting::before{content:'';display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--o);margin-right:.5rem;animation:blink 1.1s infinite alternate}
 @keyframes blink{to{opacity:.2}}
-button:disabled{background:#e3e6e2;color:#56626e;border-color:#c9cdc6;cursor:not-allowed}
+button:disabled{background:#e4e9f0;color:#51607a;border-color:#b9c7da;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.band{background:var(--navy);color:#fff;border-radius:18px;margin:14px;padding:18px 24px 96px}
-.hrow{display:flex;gap:1rem 1.4rem;align-items:center;flex-wrap:wrap;justify-content:space-between}
-.brand{display:flex;gap:1.1rem;align-items:center}
-.logo{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
-.logo svg{width:52px;height:52px}
-h1{font:600 clamp(2rem,4.4vw,2.9rem)/1 Oswald,sans-serif;margin:0;letter-spacing:.01em}
-.meta{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem 0;margin-top:.45rem;font:700 1rem/1.2 var(--mono)}
-.meta>span{padding:0 .7rem;border-left:2px solid #fff;display:flex;align-items:center;gap:.4rem}.meta>span:first-child{padding-left:0;border:0}
-.meta svg{width:30px;height:26px}
-.sub{font:400 .8rem var(--mono);color:#c4d2e0;margin-top:.3rem}
-.tools{display:flex;gap:.35rem;align-self:flex-start}
-.tools .ib{align-content:start;justify-items:center;gap:.15rem;padding:.3rem .5rem;font:700 .8rem/1.2 var(--mono)}
-.tools .ib[aria-pressed=true]{background:rgba(255,255,255,.22)}
-.aa{font:700 1.35rem/30px "Atkinson Hyperlegible",sans-serif}
+/* sidebar: always there on a laptop, opened with the Menu button on smaller screens */
+.nav{background:var(--deep);color:#fff;padding:1rem .6rem;display:flex;flex-direction:column;gap:1rem;overflow:auto}
+.brand{display:flex;gap:.7rem;align-items:center;padding:0 .3rem}
+.logo{width:3.6rem;height:3.6rem;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.logo svg{width:60%;height:60%}
+.bname{font:700 1.6rem/.95 var(--head);letter-spacing:-.02em;padding-top:.2rem}
+.nav ul{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}
+.nav li button{width:100%;display:flex;align-items:center;gap:.85rem;background:transparent;border:0;border-left:5px solid transparent;color:#dbe5f4;font-weight:400;text-align:left;padding:.5rem .7rem;min-height:3rem;line-height:1.2}
+.nav li button:hover{background:rgba(255,255,255,.1)}
+.nav li button[aria-current]{background:#2c5297;border-left-color:#fff;color:#fff;font-weight:700}
+.nav svg{width:1.5rem;height:1.5rem;flex:none}
 .ib{background:transparent;border:0;color:#fff;padding:.3rem;min-height:2.75rem;min-width:2.75rem;display:grid;place-items:center;border-radius:.6rem}
 .ib:hover{background:rgba(255,255,255,.12)}
 .ib svg{width:30px;height:30px}
+.skip{position:absolute;left:.5rem;top:-4rem;z-index:40;background:#fff;color:var(--ink);padding:.6rem 1rem;border-radius:.5rem;font-weight:700}.skip:focus{top:.5rem}
+.body{padding:0 22px 28px}
+.strip{margin:0 -22px;padding:.4rem 22px;background:linear-gradient(90deg,#fff,#c8d0da 50%,#fff);font-size:.875rem;text-align:center}
+.top{display:none}
+.head{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;align-items:center;padding:1rem 0 .9rem}
+.head>div:first-child{flex:1 1 18rem}
+h1{font:700 clamp(1.75rem,3.4vw,2.6rem)/1 var(--head);letter-spacing:-.025em;margin:0;padding-top:.15em}#pageh:focus,#main:focus{outline:none}
+.head p{margin:.1rem 0 0;font-size:1.1rem}
+.when{text-align:right;line-height:1.3;white-space:nowrap;flex:none}.nscrim{display:none}.when b{display:block}
+.aa{font-size:1.2rem;font-weight:700}.head #big{display:flex;gap:.5rem;align-items:center;border-radius:2rem}
+button[data-big][aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media(min-width:1100px){#app{display:grid;grid-template-columns:15.5rem minmax(0,1fr)}.nav{position:sticky;top:0;height:100vh}.nav [data-navclose]{display:none}}
+@media(max-width:1099px){.top{display:flex;align-items:center;gap:.7rem;background:var(--deep);color:#fff;margin:0 -22px;padding:.45rem 22px}.top .logo{width:2.6rem;height:2.6rem}.top .bname{font-size:1.35rem;flex:1}
+.top #menu{background:transparent;color:#fff;border-color:#8fa3c4;display:flex;gap:.5rem;align-items:center}.top #menu svg{width:1.4rem;height:1.4rem}
+.nav{position:fixed;inset:0 auto 0 0;width:min(19rem,88vw);z-index:31;visibility:hidden;transform:translateX(-100%)}.nav .brand .bname{flex:1}
+.navopen .nav{visibility:visible;transform:none;box-shadow:8px 0 24px rgba(0,0,0,.3)}.navopen .nscrim{display:block;position:fixed;inset:0;background:rgba(22,32,43,.5);z-index:30}}
 
-.srow{display:flex;gap:1rem;align-items:center;margin-top:16px;flex-wrap:wrap}
-.sum{background:#fff;color:var(--ink);border-radius:14px;padding:.7rem 1.1rem;flex:1 1 520px;display:flex;flex-wrap:wrap;gap:.45rem 1.2rem;align-items:center}
-.sum b.t{font-size:1.02rem}
-.chips{display:flex;flex-wrap:wrap;gap:.2rem .9rem}
+/* dashboard */
+.panel{background:var(--card);border:1px solid var(--edge);border-radius:12px;box-shadow:var(--sh);padding:18px}
+.ph{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;justify-content:space-between;margin:0 0 .7rem}
+.ph h2,h2.ph{font:700 1.2rem/1.25 "Atkinson Hyperlegible",sans-serif;margin:0;display:flex;gap:.6rem;align-items:center}.ph svg{width:1.7rem;height:1.7rem;flex:none}
+.row1,.row2,.row3{display:grid;gap:16px;margin-bottom:16px}
+@media(min-width:861px){.row1{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.row2{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.row3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.wx{background:#2b6294 linear-gradient(100deg,#2f4f9e,#23728f);color:#fff;border-radius:12px;box-shadow:var(--sh);padding:14px 18px;display:grid;grid-template-columns:1.7fr 1fr;gap:0 1rem;align-items:center}
+.wx .cap{grid-column:1/-1;font-weight:700;font-size:.9rem}.wx .now{display:flex;gap:1rem;align-items:center}.wx .now>svg{width:clamp(4rem,9vw,6.5rem);flex:none}
+.wx .deg{font:700 2.9rem/1 var(--head);letter-spacing:-.03em;padding-top:.15em}.wx .tom{border-left:1px solid rgba(255,255,255,.7);padding-left:1rem;text-align:center}.wx .tom svg{width:3.6rem;display:block;margin:auto}
+.adv{background:#fbd6da;border:1px solid var(--r);border-radius:12px;box-shadow:var(--sh);padding:14px 18px;display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:center}
+.adv>svg{width:3.6rem;flex:none}.adv>div{flex:1 1 13rem}.adv h2{font:700 1.65rem/1.1 var(--head);letter-spacing:-.02em;color:#a30b24;margin:0;padding-top:.1em}.adv p{margin:.25rem 0 0}
+.adv.calm{background:#fff;border-color:var(--edge)}.adv.calm h2{color:var(--ink)}
+.adv.good{background:#e9f6ee;border-color:var(--g)}.adv.good h2{color:#14613a}
+.start{background:var(--r);color:#fff;border-color:var(--r);font:700 clamp(1.3rem,2.4vw,1.65rem)/1.1 var(--head);letter-spacing:-.01em;padding:.9rem 1.2rem .7rem;border-radius:12px;flex:1 1 17rem;min-height:4.6rem}
+.start:hover{background:#a50c25}
+.start small{display:block;font:400 1rem/1.4 "Atkinson Hyperlegible",sans-serif;letter-spacing:0}
+.tiles{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles li{background:#fff;border:1px solid var(--edge);border-radius:12px;box-shadow:var(--sh);padding:.6rem .8rem;display:flex;gap:.7rem;align-items:center}
+.tiles svg{width:2.9rem;flex:none}.tiles span{display:block;line-height:1.25;font-size:.95rem}.tiles b{display:block;font:700 2.1rem/1 var(--head);padding-top:.12em}.tiles small{display:block;font-size:.8rem;color:var(--mut)}
+@media(min-width:861px){.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.tiles li{padding:.6rem .55rem;gap:.5rem}}
+@media(max-width:860px){.tiles li:last-child{grid-column:1/-1}}
+.donut{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:center;margin:auto 0}.donut svg{width:min(100%,14rem);flex:0 1 14rem}.row2 .panel{display:flex;flex-direction:column}
+.key{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}.donut .key{flex:1 1 11rem}.donut .key li{display:flex;gap:.6rem;align-items:center}.donut .key b{margin-left:auto}
+.mapkey{display:flex;flex-wrap:wrap;gap:.1rem 1rem;margin:.6rem 0 0;font-size:.9rem}.mapkey li{display:flex;gap:.4rem;align-items:center}
+.days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;font-size:.875rem;line-height:1.35}.days li+li{border-left:1px solid var(--line)}.days svg{width:min(2.8rem,90%);display:block;margin:.3rem auto}.days b{display:block}
+.feed{list-style:none;margin:0;padding:0}.feed li{padding:.45rem 0 .45rem 1.2rem;border-top:1px solid var(--line);position:relative}.feed li::before{content:'';position:absolute;left:.1rem;top:.85rem;width:.6rem;height:.6rem;border-radius:50%;background:var(--b)}.feed span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}.feed small{color:var(--mut);font-size:.85rem}
+.quick{display:grid;gap:.6rem}.quick button{min-height:3.1rem;display:flex;flex-wrap:wrap;gap:0 .6rem;align-items:center;justify-content:center;line-height:1.2}.quick .q2{background:#dce9fb;color:var(--navy);border-color:#a9c6ec}.quick small{font-weight:400}
+.people{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))}
+.people button{display:flex;gap:.8rem;align-items:center;text-align:left;font-weight:400;background:#fff;border:1px solid var(--edge);border-radius:10px;box-shadow:var(--sh);padding:.6rem .8rem}.people button:hover{background:var(--soft)}
+.people button>span:nth-child(2){flex:1;line-height:1.35}
+.mapfull .map{max-height:calc(100vh - 13rem)}
+
+.sum{background:#fff;border:1px solid var(--edge);border-radius:0 0 12px 12px;padding:.45rem 1rem;display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;align-items:center;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:.1rem .9rem}
 .chip{display:inline-flex;align-items:center;gap:.35rem;font-size:.875rem;white-space:nowrap}
-.chip b{font-family:var(--mono)}
-.dot{width:.7rem;height:.7rem;border-radius:50%;flex:none}
-.start{background:var(--r);color:#fff;border-color:var(--r);font:600 clamp(1.45rem,3.6vw,2.1rem)/1.15 Oswald,sans-serif;letter-spacing:.02em;padding:.9rem 2rem;border-radius:14px;flex:1 1 20rem;min-height:5.5rem}
-.start:hover{background:#bf2b2b}
-.start small{display:block;font:400 1rem/1.4 "Atkinson Hyperlegible",sans-serif;letter-spacing:0;margin-top:.25rem}
-.sum .intro{flex:1 1 16rem;margin:0}
+.dot{width:.75rem;height:.75rem;border-radius:50%;flex:none}
 
 /* guided response: banner, step bar, current step */
-.ban{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;background:var(--r);color:#fff;border-radius:14px;margin:-80px 38px 10px;padding:.6rem 1rem;font-weight:700;box-shadow:0 6px 18px rgba(22,32,43,.16)}
+.ban{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;background:var(--r);color:#fff;border-radius:12px;margin:0 0 14px;padding:.5rem 1rem;font-weight:700}
+.ban.low{border-radius:12px 12px 0 0;margin:0}
 .ban>span:first-child{flex:1 1 11rem;line-height:1.3}
-.ban button{border-color:#fff;color:#b32222}
+.ban button{border-color:#fff;color:#a30b24}
 .ban button.ghost{background:transparent;color:#fff}
-.bar{position:sticky;top:0;z-index:10;margin:0 38px 16px;background:var(--card);border-radius:0 0 14px 14px;box-shadow:0 4px 14px rgba(22,32,43,.22)}
+.bar{position:sticky;top:0;z-index:10;margin:0 0 16px;background:var(--card);border:1px solid var(--edge);border-radius:0 0 12px 12px;box-shadow:var(--sh)}
 .bar ol{list-style:none;margin:0;padding:.35rem;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem}
 .bar li{position:relative}
 .bar button{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:.5rem;background:transparent;border:0;border-radius:.6rem;padding:.4rem .3rem;font-size:.95rem;line-height:1.15;text-align:left}
 .bar button:disabled{background:transparent;color:var(--mut);font-weight:400}
 .bar button:not(:disabled):not([aria-current]):hover{background:var(--soft)}
-.bar .sn{width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;flex:none;border:2px solid #8a948f;font:700 1rem sans-serif}
+.bar .sn{width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;flex:none;border:2px solid #8594ad;font:700 1rem sans-serif}
 .bar .done .sn{background:var(--g);border-color:var(--g);color:#fff}
 .bar button[aria-current=step]{background:var(--navy);color:#fff}
 .bar button[aria-current=step] .sn{border-color:#fff}
-.main.on{grid-template-columns:minmax(0,1.65fr) minmax(19rem,1fr);margin-top:0;min-height:calc(100vh - 9rem)}
+.main.on{display:grid;gap:18px;align-items:start;grid-template-columns:minmax(0,1.65fr) minmax(19rem,1fr);min-height:calc(100vh - 9rem)}
 .main.on.wide{grid-template-columns:minmax(0,1fr)}
 .main.on.solo{grid-template-columns:minmax(0,52rem);justify-content:center}
 .cols{display:grid;gap:0 22px;align-items:start}
 @media(min-width:861px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .side{display:grid;gap:22px}
 @media(min-width:861px) and (min-height:521px){.side{position:sticky;top:5rem}}
-.side .map text{font-size:20px}.side .map g[data-person] circle{r:22px}.side .map g[data-person] text{font-size:21px;transform:translateY(1.5px)}
+.side .map text,.row2 .map text{font-size:20px}.side .map g[data-person] circle,.row2 .map g[data-person] circle{r:22px}.side .map g[data-person] text,.row2 .map g[data-person] text{font-size:21px;transform:translateY(1.5px)}
 #steph:focus{outline:none}
-.step h2{font:600 2.1rem/1.15 Oswald,sans-serif;color:var(--navy);margin:0 0 .7rem;padding-bottom:.55rem;border-bottom:3px solid var(--navy)}
-.step h2 span{display:block;font:700 .85rem var(--mono);color:var(--mut);margin-bottom:.25rem}
-.foot{position:sticky;bottom:0;z-index:5;margin:1.2rem -18px -18px;padding:.7rem 18px .9rem;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 18px 18px}
+.step h2{font:700 2rem/1.1 var(--head);letter-spacing:-.02em;margin:0 0 .7rem;padding-bottom:.4rem;border-bottom:3px solid var(--navy)}
+.step h2 span{display:block;font:700 .9rem "Atkinson Hyperlegible",sans-serif;letter-spacing:0;color:var(--mut);margin-bottom:.25rem}
+.foot{position:sticky;bottom:0;z-index:5;margin:1.2rem -18px -18px;padding:.7rem 18px .9rem;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 12px 12px}
 .foot p{margin:0 0 .45rem;font-weight:700;text-align:center}
 .foot button{width:100%;min-height:3.6rem;font-size:1.2rem}
 .undo{display:flex;gap:.6rem;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:.6rem;padding:.35rem .4rem .35rem .8rem;margin-bottom:.55rem;font-weight:700}
@@ -97,38 +135,32 @@ h1{font:600 clamp(2rem,4.4vw,2.9rem)/1 Oswald,sans-serif;margin:0;letter-spacing
 .sbody .undo{position:sticky;bottom:0;margin:1.2rem 0 0}
 #teamwarn{width:min(27rem,calc(100vw - 2rem));border:0;border-top:8px solid var(--o);border-radius:.85rem;padding:1.1rem 1.2rem 1.2rem;background:var(--card);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 #teamwarn::backdrop{background:rgba(22,32,43,.55)}
-#teamwarn h2{font:600 1.6rem/1.15 Oswald,sans-serif;margin:0;color:var(--navy)}#teamwarn p{margin:.6rem 0 1rem}
+#teamwarn h2{font:700 1.6rem/1.15 var(--head);margin:0}#teamwarn p{margin:.6rem 0 1rem}
 .finish{background:#eef7f1;border:2px solid var(--g);border-radius:.85rem;padding:.9rem;margin-bottom:1rem}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-.main{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(16rem,1fr);gap:22px;margin:-80px 38px 32px;align-items:start}
-.panel{background:var(--card);border-radius:18px;box-shadow:0 6px 18px rgba(22,32,43,.16);padding:18px}
-.urgent{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;background:var(--r);color:#fff;border-radius:14px;padding:.65rem 1rem;font-weight:700;box-shadow:0 6px 18px rgba(22,32,43,.16)}
+.urgent{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;background:var(--r);color:#fff;border-radius:12px;padding:.55rem 1rem;font-weight:700;margin-bottom:14px}.main.on .urgent{margin:0}
 .urgent button{background:#fff;color:var(--r);border:0}
-.maph{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin:0 0 .5rem;flex-wrap:wrap}
-.lbl{font:700 .95rem var(--mono);margin:0}
 .note{font-size:.875rem;color:var(--mut)}
-.mono{font-family:var(--mono)}
 .list{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.15rem}
-.list button{width:100%;display:flex;align-items:center;gap:.8rem;background:transparent;border:0;border-radius:.6rem;padding:.3rem .4rem;font:400 1rem var(--mono);text-align:left;min-height:2.6rem}
+.list button{width:100%;display:flex;align-items:flex-start;gap:.8rem;background:transparent;border:0;border-radius:.6rem;padding:.3rem .4rem;font-weight:400;text-align:left;min-height:2.6rem}
 .list button:hover{background:var(--soft)}
-.why button{font-family:inherit;align-items:flex-start}.list.why small{font-size:.875rem;line-height:1.4}
 @media(min-width:861px){.cols+.sect .why{display:block;columns:2;column-gap:22px}.why li{break-inside:avoid}}
 .num{width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 1rem sans-serif;flex:none}
-.list small{display:block;font:400 .78rem "Atkinson Hyperlegible",sans-serif;color:var(--mut)}
-.linkb{background:#f3f4f0;border:1px solid #cfd3cc;border-radius:.55rem;padding:.3rem .75rem;min-height:2.3rem;color:var(--navy);font-weight:700;font-size:.875rem}
-.linkb:hover{background:#e4e7e0}
-@media(max-width:860px){.main,.main.on{grid-template-columns:minmax(0,1fr);margin:-80px 14px 24px}.main.on{margin-top:0}.map text{font-size:20px}.map g[data-person] circle{r:22px}.map g[data-person] text{font-size:21px;transform:translateY(1.5px)}.ban{margin:-80px 14px 8px}.bar{margin:0 8px 12px}.bar button{flex-direction:column;gap:.2rem;text-align:center;font-size:.8rem;justify-content:flex-start}.band{margin:8px;padding:14px 16px 92px}.logo{width:64px;height:64px}.logo svg{width:38px;height:38px}}
+.list small{display:block;font-size:.875rem;line-height:1.4;color:var(--mut)}
+.linkb{background:#f4f8fd;border:1px solid #bdd0e8;border-radius:.55rem;padding:.3rem .75rem;min-height:2.3rem;color:var(--navy);font-weight:700;font-size:.875rem}
+.linkb:hover{background:#e3edf9}
+@media(max-width:860px){.main.on{grid-template-columns:minmax(0,1fr)}.map text{font-size:20px}.map g[data-person] circle{r:22px}.map g[data-person] text{font-size:21px;transform:translateY(1.5px)}.bar button{flex-direction:column;gap:.2rem;text-align:center;font-size:.8rem;justify-content:flex-start}}
+@media(max-width:520px){.body{padding:0 10px 20px}.strip,.top{margin:0 -10px;padding-left:10px;padding-right:10px}.panel{padding:14px}.foot{margin:1.2rem -14px -14px;padding:.7rem 14px .9rem}.when{text-align:left;flex:1 1 12rem}.when b{display:inline}.wx,.adv{padding:12px 14px}.days{font-size:.8rem}.tiles li{flex-direction:column;align-items:flex-start;gap:.2rem}}
 @media(max-height:520px){.foot{position:static}}
-@media(max-width:520px){.tools{width:100%;justify-content:flex-end;order:-1}.meta{font-size:.9rem}}
 
 /* side sheet */
 .scrim{position:fixed;inset:0;background:rgba(22,32,43,.45);z-index:20;display:none}
 .sheet{position:fixed;top:0;right:0;bottom:0;width:min(600px,100%);background:var(--card);z-index:21;display:none;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.2)}
 .open .scrim{display:block}.open .sheet{display:flex}
-.shead{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem .8rem .7rem 1.2rem}
-.shead h2{font:600 1.5rem/1.1 Oswald,sans-serif;margin:0;letter-spacing:.01em}
+.shead{background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem .8rem .7rem 1.2rem}
+.shead h2{font:700 1.6rem/1 var(--head);margin:0;letter-spacing:-.01em;padding-top:.2em}
 .sbody{overflow:auto;padding:1.1rem 1.2rem 2rem;flex:1}
 .lead{color:var(--mut);margin:0 0 1rem;font-size:1rem}
 .card{border:1px solid var(--line);border-radius:.85rem;padding:.8rem .95rem;background:#fff}
@@ -139,10 +171,10 @@ h1{font:600 clamp(2rem,4.4vw,2.9rem)/1 Oswald,sans-serif;margin:0;letter-spacing
 .tag{display:inline-block;font-size:.8rem;padding:.08rem .5rem;border-radius:1rem;background:var(--soft);margin:.15rem .25rem 0 0}
 .pill{display:inline-block;font-size:.8rem;font-weight:700;color:#fff;padding:.12rem .6rem;border-radius:1rem;white-space:nowrap}
 .sms{background:var(--soft);border-radius:.8rem .8rem .8rem .15rem;padding:.6rem .8rem;font-size:.94rem;overflow-wrap:anywhere}.pre{white-space:pre-wrap}
-.confirm{border:2px solid var(--navy);border-radius:.85rem;padding:.9rem;margin:0 0 1rem;background:#f3f5f8}
+.confirm{border:2px solid var(--navy);border-radius:.85rem;padding:.9rem;margin:0 0 1rem;background:#f2f6fc}
 label{display:block;font-size:.875rem;font-weight:700;margin-bottom:.25rem}
-input,select,textarea{width:100%;font-size:1rem;padding:.55rem .7rem;border:1px solid #c9cdc6;border-radius:.55rem;background:#fff;min-height:2.75rem}
-textarea{min-height:11rem;font-family:var(--mono);font-size:.9rem}
+input,select,textarea{width:100%;font-size:1rem;padding:.55rem .7rem;border:1px solid #b9c7da;border-radius:.55rem;background:#fff;min-height:2.75rem}
+textarea{min-height:11rem;font-size:.95rem}
 input[type=checkbox]{width:1.45rem;height:1.45rem;min-height:0;flex:none;accent-color:var(--g)}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.7rem}
 .chk{display:flex;gap:.6rem;align-items:center;padding:.45rem 0;border-bottom:1px solid var(--line)}
@@ -164,8 +196,8 @@ input[type=checkbox]{width:1.45rem;height:1.45rem;min-height:0;flex:none;accent-
 .filters button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:700}
 .clock{height:.5rem;border-radius:1rem;background:var(--soft);overflow:hidden;margin:.4rem 0 1rem}.clock i{display:block;height:100%;background:var(--o)}
 .kv{display:grid;grid-template-columns:7rem 1fr;gap:.25rem .7rem;font-size:.94rem}.kv dt{color:var(--mut)}.kv dd{margin:0}
-.sect{border:2px solid var(--navy);border-radius:.85rem;margin:1.2rem 0 0;background:#f6f8fa}
-h3{font:700 1.15rem/1.3 var(--mono);color:#fff;background:var(--navy);border-radius:.65rem .65rem 0 0;padding:.6rem .9rem;margin:0}
+.sect{border:2px solid var(--navy);border-radius:.85rem;margin:1.2rem 0 0;background:#f5f8fc}
+h3{font:700 1.15rem/1.3 "Atkinson Hyperlegible",sans-serif;color:#fff;background:var(--navy);border-radius:.65rem .65rem 0 0;padding:.6rem .9rem;margin:0}
 .sbox{padding:.8rem}.sbox>:last-child{margin-bottom:0}
 .edited{background:#fff3c4;font-weight:700}
 .stale{border:2px solid var(--r);border-radius:.6rem;padding:.5rem .7rem;margin:.5rem 0 0;font-weight:700}
@@ -186,30 +218,23 @@ body.printing #print{display:block;color:#000;font-size:8.8pt;line-height:1.25}
 </style>
 </head>
 <body>
-<header class="band">
- <div class="hrow">
-  <div class="brand">
-   <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#2c4867" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 24 8l18 14"/><path d="M11 19v21h26V19"/><circle cx="20" cy="27" r="3.2"/><path d="M14.5 40c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5"/><circle cx="30" cy="29" r="2.6"/><path d="M26 40c.3-3 1.8-5 4-5s3.7 2 4 5"/></svg></div>
-   <div>
-    <h1>Ingat BarangAI</h1>
-    <div class="meta"><span id="date"></span><span id="time"></span><span>9°C</span><span aria-label="Heavy rain"><svg viewBox="0 0 40 34" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21a7 7 0 01.6-14A9 9 0 0129 9a6 6 0 01-1 12z"/><path d="M13 25l-2 5M20 25l-2 5M27 25l-2 5"/></svg></span></div>
-    <div class="sub">Demo · Brgy. Sample, Baguio City · all people, bulletins and replies are made up</div>
-   </div>
-  </div>
-  <div class="tools">
-   <button class="ib" id="big" aria-pressed="false"><span class="aa" aria-hidden="true">A+</span>Larger text</button>
-   <button class="ib" data-open="log"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3h11l6 6v20H8z"/><path d="M19 3v6h6M12 15h9M12 19.5h9M12 24h6"/></svg>Log</button>
-   <button class="ib" data-open="people"><svg aria-hidden="true" viewBox="0 0 32 32" fill="#fff"><circle cx="16" cy="10" r="6"/><path d="M4 29c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>People</button>
-   <button class="ib" data-open="settings"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"><circle cx="16" cy="16" r="4.2"/><path d="M13.6 3h4.8l.8 3.6 2.6 1.5 3.5-1.1 2.4 4.1-2.7 2.5v3l2.7 2.5-2.4 4.1-3.5-1.1-2.6 1.5-.8 3.6h-4.8l-.8-3.6-2.6-1.5-3.5 1.1-2.4-4.1 2.7-2.5v-3L3.9 11.1 6.3 7l3.5 1.1 2.6-1.5z"/></svg>Settings</button>
-  </div>
- </div>
- <div class="srow">
-  <div class="sum" id="sum"></div>
- </div>
-</header>
-<section class="ban" id="ban" aria-label="Typhoon response" hidden></section>
-<nav class="bar" id="bar" aria-label="Response steps" hidden></nav>
-<main class="main" id="main"></main>
+<div id="app">
+<a class="skip" href="#main">Skip to content</a>
+<aside class="nav" id="nav">
+ <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#17223b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 24 8l18 14"/><path d="M11 19v21h26V19"/><circle cx="20" cy="27" r="3.2"/><path d="M14.5 40c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5"/><circle cx="30" cy="29" r="2.6"/><path d="M26 40c.3-3 1.8-5 4-5s3.7 2 4 5"/></svg></div><span class="bname">Ingat BarangAI</span><button class="ib" data-navclose aria-label="Close menu"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+ <nav aria-label="Pages"><ul id="pages"></ul></nav>
+</aside>
+<div class="nscrim" data-navclose></div>
+<div class="body" id="body">
+ <p class="strip">Demo · Brgy. Sample, Baguio City · all people, bulletins and replies are made up</p>
+ <div class="top"><div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#17223b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 24 8l18 14"/><path d="M11 19v21h26V19"/><circle cx="20" cy="27" r="3.2"/><path d="M14.5 40c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5"/><circle cx="30" cy="29" r="2.6"/><path d="M26 40c.3-3 1.8-5 4-5s3.7 2 4 5"/></svg></div><span class="bname">Ingat BarangAI</span><button id="menu" aria-expanded="false" aria-controls="nav"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</button></div>
+ <header class="head"><div><h1 id="pageh" tabindex="-1"></h1><p id="tagline"></p></div><div class="when"><b id="date"></b> <span id="time"></span></div><button id="big" data-big aria-pressed="false"><span class="aa" aria-hidden="true">A+</span>Larger text</button></header>
+ <section class="ban" id="ban" aria-label="Typhoon response" hidden></section>
+ <div class="sum" id="sum" hidden></div>
+ <nav class="bar" id="bar" aria-label="Response steps" hidden></nav>
+ <main class="main" id="main" tabindex="-1"></main>
+</div>
+</div>
 <dialog id="teamwarn" role="alertdialog" aria-labelledby="twt"></dialog>
 <div id="print"></div>
 <div class="sr" id="live" aria-live="polite"></div>
@@ -263,7 +288,14 @@ const URGENT_WORDS=['tulong','saklolo','gumuho','di makalabas','hindi makalabas'
 // Names of the bulletin fields, the five steps and the screen titles
 const FIELD_LABEL={level:'Signal number',area:'Area',rain:'Rainfall',hazard:'Hazards',time:'Landfall',by:'Leave home by'};
 const STEPS=['bulletin','rank','notify','replies','status'];
-const TITLE={bulletin:'Check bulletin',rank:'Who goes first',notify:'Send alerts',replies:'Replies',status:'Everyone safe?',people:'List of people',log:'Activity log',settings:'Settings'};
+const TITLE={bulletin:'Check bulletin',rank:'Who goes first',notify:'Send alerts',replies:'Replies',status:'Everyone safe?'};
+
+// The pages in the sidebar: [title, icon]
+const PAGES={dashboard:['Dashboard','<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>'],map:['Hazard Map','<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.4a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z"/>'],alerts:['Alerts & Announcements','<path d="M12 2a6.5 6.5 0 0 0-6.5 6.5V14L3 18h18l-2.500-4V8.500A6.500 6.500 0 0 0 12 2zM9.500 19.500a2.500 2.500 0 0 0 5 0z"/>'],residents:['Residents','<circle cx="8.500" cy="7.500" r="4"/><path d="M1 20c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7zM16 4a3.600 3.600 0 0 1 0 7.200zM18 20c0-3-.900-5.300-2.300-6.800 4 0 7.300 2.200 7.300 6.800z"/>'],centers:['Evacuation Centers','<path d="M2 11 12 3l10 8-1.500 1.800L20 12.400V21h-5v-5a3 3 0 0 0-6 0v5H4v-8.600l-.500.400z"/>'],reports:['Reports','<path d="M5 2h10l5 5v15H5zm3 8v2h9v-2zm0 4v2h9v-2zm0 4v2h6v-2z"/>'],settings:['Settings','<path d="m10 2-.600 2.900-1.900 1.100L4.700 5 2.700 8.500 4.900 10.500v3L2.700 15.500l2 3.500 2.800-1 1.900 1.100L10 22h4l.600-2.900 1.900-1.100 2.800 1 2-3.500-2.200-2v-3l2.200-2-2-3.500-2.800 1-1.900-1.100L14 2zm2 6.600a3.400 3.400 0 1 1 0 6.800 3.400 3.400 0 0 1 0-6.800z"/>']};
+// Made-up weather, never updated: [icon, low, high] for today and the next days
+const FORECAST=[['rain',15,17,'Heavy rain'],['storm',14,16,'Storm'],['rain',15,18,'Rain'],['cloud',15,20,'Cloudy'],['sun',14,22,'Some sun'],['sun',13,23,'Some sun']];
+// The two evacuation centers; shelter() picks the one that fits a person
+const CENTERS=[['Barangay Hall','Ramp, generator'],['Sample Elementary School','No ramp']];
 
 /* ========== STATE AND SMALL HELPERS ========== */
 // S holds everything about the current response (S.res = residents, S.bul = bulletin, S.rep = replies)
@@ -276,7 +308,7 @@ const dur=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+' min '+(s%60
 // A person's status fields at the start of a response
 const NO_STATUS={status:null,esc:0,pin:null,team:null,stage:null,active:false,msgReady:false,waiting:false,waitId:0,triedBy:null,asked:false,check:false,smsTeam:null};
 // Resets the demo to its starting state
-function fresh(){S={started:null,step:'bulletin',ranked:false,finished:false,endAsk:false,undo:null,score:false,edits:{},sentMsg:{},sentFrom:{},told:{},editing:null,draft:'',draftBase:'',why:'',res:SAMPLE_PEOPLE.map((a,i)=>({id:i,name:a[0],age:a[1],title:a[1]<60?'':/^(Ernesto|Tomas)/.test(a[0])?'Lolo':'Lola',flags:a[2],phone:a[3],lang:a[4],family:a[5],tell:a[6],alert:a[7],zone:a[8],need:a[9],diff:a[10],sup:a[11],purok:a[12],home:a[13],access:a[14],bring:a[15],x:a[16],y:a[17],...NO_STATUS})),bul:{text:SAMPLE_BULLETIN,f:null,chk:{},ok:false},t0:null,tA:null,sent:false,ask:false,rep:[],repTotal:null,repLeft:0,arrivedAt:0,log:[],sim:0,filt:'all',sheet:null,pid:null,pinAsk:null,reas:null,form:null,removing:false,note:'',q:''}}
+function fresh(){S={page:'dashboard',started:null,step:'bulletin',ranked:false,finished:false,endAsk:false,undo:null,score:false,edits:{},sentMsg:{},sentFrom:{},told:{},editing:null,draft:'',draftBase:'',why:'',res:SAMPLE_PEOPLE.map((a,i)=>({id:i,name:a[0],age:a[1],title:a[1]<60?'':/^(Ernesto|Tomas)/.test(a[0])?'Lolo':'Lola',flags:a[2],phone:a[3],lang:a[4],family:a[5],tell:a[6],alert:a[7],zone:a[8],need:a[9],diff:a[10],sup:a[11],purok:a[12],home:a[13],access:a[14],bring:a[15],x:a[16],y:a[17],...NO_STATUS})),bul:{text:SAMPLE_BULLETIN,f:null,chk:{},ok:false},t0:null,tA:null,sent:false,ask:false,rep:[],repTotal:null,repLeft:0,arrivedAt:0,log:[],sim:0,filt:'all',sheet:null,pid:null,pinAsk:null,reas:null,form:null,removing:false,note:'',q:''}}
 // Finds a person by id (people can be removed, so ids are not list positions)
 const byId=id=>S.res.find(r=>r.id===+id);
 // Adds a line to the activity log
@@ -392,11 +424,16 @@ function whatIsLeft(k){const n=(c,one,many)=>c+' '+(c===1?one:many);
 const isDone=k=>k==='rank'?S.ranked:k==='status'?S.finished&&!whatIsLeft(k):!whatIsLeft(k);
 const canOpen=k=>{const i=STEPS.indexOf(k);return i===0||k===S.step||isDone(k)||isDone(STEPS[i-1])};
 // Opens a step
-function goStep(k){if(!S.started||!canOpen(k))return;S.step=k;S.sheet=null;S.pinAsk=null;S.why='';S.ask=false;S.filt='all';S.undo=null;if(k==='replies'&&S.sent&&S.repTotal===null)startReplies();render();toStep()}
+function goStep(k){if(!S.started||!canOpen(k))return;S.page='alerts';S.step=k;S.sheet=null;S.pinAsk=null;S.why='';S.ask=false;S.filt='all';S.undo=null;if(k==='replies'&&S.sent&&S.repTotal===null)startReplies();render();toStep()}
+// Opens a page from the sidebar or a button. During a response, Alerts & Announcements opens at the current step
+function goPage(k){S.page=k;S.sheet=null;S.note='';S.q='';toggleMenu(false);render();if(k==='alerts'&&S.started)return toStep();scrollTo(0,0);$('pageh').focus({preventScroll:true})}
+// Opens or closes the sidebar on small screens
+function toggleMenu(open){$('app').classList.toggle('navopen',open);$('menu').setAttribute('aria-expanded',open);$('body').inert=open;if(open)$('pages').querySelector('[aria-current]').focus()}
+const menuOpen=()=>$('app').classList.contains('navopen');
 // Scrolls to the top of the current step
 function toStep(){scrollTo(0,$('ban').getBoundingClientRect().top+scrollY-10);$('steph').focus({preventScroll:true})}
 // Asks before ending the response
-function askEnd(){S.sheet=null;S.endAsk=true;render();scrollTo(0,$('ban').getBoundingClientRect().top+scrollY-10);$('endno').focus({preventScroll:true})}
+function askEnd(){S.page='alerts';S.sheet=null;S.endAsk=true;render();scrollTo(0,$('ban').getBoundingClientRect().top+scrollY-10);$('endno').focus({preventScroll:true})}
 /* ========== RESCUE TEAMS AND SIMULATED WAITING ========== */
 // Under way once the team says it is on its way; until then, someone more urgent can still go first
 const underWay=r=>r.active&&(r.stage!=='assigned'||r.msgReady);
@@ -436,7 +473,7 @@ function startReplies(){const session=S,list=SAMPLE_REPLIES.filter(([id])=>byId(
 // Redraws after something arrives, without moving the card the officer is reading or interrupting a press
 let pressing=false;
 function showArrival(){if(pressing)return setTimeout(showArrival,120);
- if(S.sheet?S.sheet!=='person':!['replies','status'].includes(S.step))return;
+ if(S.sheet?S.sheet!=='person':S.page==='alerts'?!['replies','status'].includes(S.step):document.activeElement.matches('input'))return;
  const cards=()=>[...document.querySelectorAll('.step .card')],label=c=>c.querySelector('.name').textContent,list=cards();
  const seen=list.length&&list[0].getBoundingClientRect().top<70?list.find(c=>c.getBoundingClientRect().bottom>110):null,name=seen&&label(seen),top=seen&&seen.getBoundingClientRect().top;
  render();const same=seen&&cards().find(c=>label(c)===name);if(same)scrollBy(0,same.getBoundingClientRect().top-top)}
@@ -482,7 +519,8 @@ function printLog(){$('print').innerHTML=`<h1>Activity log · Brgy. Sample</h1><
 // Message shown when an earlier step is not finished yet
 function blocked(t,to){return `<div class="card"><p style="margin:0 0 .6rem">${t}</p><button class="pri" data-open="${to}">Go to ${TITLE[to]}</button></div>`}
 // Draws the made-up map with one numbered pin per person: priority colours in step 2, state colours elsewhere
-function map(){const colour=S.started&&S.step==='rank'?priorityColour:personColour,rk=new Map(queue().map((r,i)=>[r.id,i+1]));return `<svg class="map" viewBox="0 0 640 360" width="100%" role="group" aria-label="Map of Brgy. Sample with numbered homes, numbered by priority" style="display:block;border-radius:12px">
+const inRankStep=()=>S.page==='alerts'&&S.step==='rank';
+function map(){const colour=inRankStep()?priorityColour:personColour,rk=new Map(queue().map((r,i)=>[r.id,i+1]));return `<svg class="map" viewBox="0 0 640 360" width="100%" role="group" aria-label="Map of Brgy. Sample with numbered homes, numbered by priority" style="display:block;border-radius:12px">
 <rect width="640" height="360" fill="#eef1ee"/><path d="M0 0H320L262 160L0 192Z" fill="#d93636" opacity=".13"/><path d="M320 0H400L362 262L182 292L0 272V192L262 160Z" fill="#df6a12" opacity=".12"/>
 <path d="M332 0C300 120 262 210 222 360" fill="none" stroke="#2563c9" stroke-width="7" opacity=".45"/>
 <path d="M0 340C200 305 400 262 640 182" fill="none" stroke="#8a948f" stroke-width="12" opacity=".7"/><path d="M0 340C200 305 400 262 640 182" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/>
@@ -490,12 +528,43 @@ function map(){const colour=S.started&&S.step==='rank'?priorityColour:personColo
 <g><rect x="503" y="238" width="34" height="26" rx="3" fill="#1f3d2f"/><text x="520" y="285" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:4px">Barangay Hall</text><rect x="574" y="300" width="34" height="26" rx="3" fill="#1f3d2f"/><text x="591" y="346" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:4px">School</text></g>
 ${S.res.map(r=>`<g data-person="${r.id}" role="button" tabindex="0" aria-label="#${rk.get(r.id)} ${esc(r.name)}" style="cursor:pointer"><circle cx="${r.x}" cy="${r.y}" r="16" fill="${colour(r)}" stroke="#fff" stroke-width="3"/><text x="${r.x}" y="${r.y+6}" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${rk.get(r.id)}</text>${r.team&&r.stage!=='done'?`<text x="${r.x+19}" y="${r.y-12}" font-family="sans-serif" font-size="15" font-weight="700" fill="#16202b" style="paint-order:stroke;stroke:#eef1ee;stroke-width:4px">${r.team}</text>`:''}</g>`).join('')}</svg>`}
 
+// What the pin colours mean right now
+function mapKey(){const item=(c,t)=>`<li><span class="dot" style="background:${c}"></span>${t}</li>`;
+ return `<ul class="key mapkey" aria-label="Pin colours">${S.sent&&!inRankStep()?STATUS_ORDER.filter(k=>S.res.some(r=>r.status===k)).map(k=>item(STATUS[k][1],STATUS[k][0])).join(''):item('var(--r)','High priority')+item('var(--o)','Medium')+item('var(--gr)','Lower')}</ul>`}
+const mapPanel=cls=>`<section class="panel ${cls||''}" aria-label="Map"><div class="ph"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="#17223b"><path d="M1 5 8 2v17l-7 3zM9 2l6 3v17l-6-3zM16 5l7-3v17l-7 3z"/></svg>Hazard Map &amp; Resident Locations</h2><span class="note">${S.bul.ok?'Signal No. '+esc(S.bul.f.level)+' · leave by '+esc(S.bul.f.by):'No bulletin confirmed yet'}</span></div>${map()}${mapKey()}<p class="note" style="margin:.4rem 0 0">Tap a number to see that person. Number 1 goes first. A letter is the rescue team. Made-up map.</p></section>`;
+
+/* ========== DASHBOARD CARDS ========== */
+const STATUS_ORDER=['rescue','notfound','unreach','wait','evac','safe'];
+const countOf=k=>S.res.filter(r=>r.status===k).length;
+// Small weather pictures
+function weatherIcon(k){const cloud=(c,y)=>`<path d="M16 ${y+26}a10 10 0 0 1 1-20 14 14 0 0 1 27-2 11 11 0 0 1 2 22z" fill="${c}"/>`,drops='<path d="M20 42l-3 7M31 42l-3 7M42 42l-3 7" stroke="#8fc1f5" stroke-width="4" stroke-linecap="round"/>';
+ return `<svg aria-hidden="true" viewBox="0 0 64 54">${k==='sun'?'<circle cx="40" cy="18" r="13" fill="#f5a800"/>'+cloud('#b9cbe6',16):k==='cloud'?cloud('#b9cbe6',12):k==='storm'?cloud('#93a3bd',6)+'<path d="M33 34l-9 11h7l-4 9 12-13h-7l5-7z" fill="#f5a800"/>':cloud('#c3cfe0',6)+drops}</svg>`}
+const dayName=i=>{const d=new Date();d.setDate(d.getDate()+i);return d.toLocaleDateString('en-US',{weekday:'short'})+'<br>'+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const weatherCard=()=>{const [a,b]=FORECAST;return `<section class="wx" aria-label="Sample forecast"><div class="cap">Sample forecast (made up) · Baguio City</div><div class="now">${weatherIcon(a[0])}<div><div class="deg">${a[2]}°C</div>${a[3]}<br>Humidity 94%</div></div><div class="tom">Tomorrow${weatherIcon(b[0])}${b[3]}<br>${b[1]}° to ${b[2]}°C</div></section>`};
+const forecastCard=()=>`<section class="panel"><div class="ph"><h2>Sample forecast</h2><span class="note">Made up</span></div><ul class="days">${FORECAST.slice(1).map((x,i)=>`<li>${dayName(i+1)}${weatherIcon(x[0])}${x[3]}<b>${x[1]}°/${x[2]}°</b></li>`).join('')}</ul></section>`;
+// The advisory banner: START before a response, the current bulletin and Continue during one
+const WARN_ICON='<svg aria-hidden="true" viewBox="0 0 48 44"><path d="M24 3 46 41H2z" fill="#c8102e" stroke="#c8102e" stroke-width="4" stroke-linejoin="round"/><path d="M24 15v13" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="35.500" r="2.800" fill="#fff"/></svg>';
+function advisory(){const f=S.bul.f||{},done=S.finished&&!whatIsLeft('status');
+ if(!S.started)return `<section class="adv calm" aria-labelledby="advh"><div><h2 id="advh">No active advisory</h2><p>Is a typhoon coming? Press the red button. It guides you through 5 steps.</p></div><button class="start" id="start" data-start>START TYPHOON RESPONSE<small lang="tl">Simulan ang pagresponde sa bagyo</small></button></section>`;
+ return `<section class="adv ${done?'good':''}" aria-labelledby="advh">${done?'':WARN_ICON}<div><h2 id="advh">${done?'✓ Everyone is safe or evacuated':S.bul.ok?`Typhoon Signal No.&nbsp;${esc(f.level)}`:'Typhoon response started'}</h2><p>${S.bul.ok?`${esc(f.area)}<br>Rain ${esc(f.rain)} · ${esc(f.hazard)}<br><b>Leave home by ${esc(f.by)}</b>`:'The bulletin is not checked yet.'}</p></div><div><b>Response active<br>Step ${STEPS.indexOf(S.step)+1} of 5</b> · ${TITLE[S.step]}<br><button class="red" data-page="alerts" style="margin-top:.4rem">Continue →</button></div></section>`}
+// Number tiles, counted from the people in the demo
+function tiles(){const n=S.res.length,ok=S.res.filter(isSafe).length,tile=(icon,num,label,small)=>`<li><svg aria-hidden="true" viewBox="0 0 48 48">${icon}</svg><span><b>${num}</b>${label}${small?`<small>${small}</small>`:''}</span></li>`;
+ return `<ul class="tiles" aria-label="Numbers right now">${tile('<circle cx="12" cy="17" r="6" fill="#178f8f"/><path d="M2 40c0-9 4-14 10-14s10 5 10 14z" fill="#178f8f"/><circle cx="36" cy="17" r="6" fill="#46546b"/><path d="M26 40c0-9 4-14 10-14s10 5 10 14z" fill="#46546b"/><circle cx="24" cy="14" r="7" fill="#f5a800"/><path d="M12 42c0-11 5-17 12-17s12 6 12 17z" fill="#f5a800"/>',n,'Registered people')}${tile('<circle cx="24" cy="24" r="20" fill="#f2c200"/><path d="M24 12v15" stroke="#17223b" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="35" r="3" fill="#17223b"/>',countOf('rescue'),'Needs rescue')}${tile('<circle cx="24" cy="24" r="15" fill="none" stroke="#c8102e" stroke-width="10"/><path d="M24 4v10M24 34v10M4 24h10M34 24h10" stroke="#fff" stroke-width="6"/><circle cx="24" cy="24" r="20" fill="none" stroke="#c8102e" stroke-width="1.500"/>',0,'Requests to MDRRMO')}${tile('<circle cx="31" cy="8" r="5" fill="#1a7842"/><path d="M14 20l9-6 8 4 3 7 7 1M29 18l-6 11 8 6-3 10M23 29l-4 8H8" fill="none" stroke="#1a7842" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',(n?Math.round(ok/n*100):0)+'%','Evacuation progress',`${ok} of ${n} safe or evacuated`)}${tile('<path d="M3 23 24 5l21 18-3 4L24 12 6 27z" fill="#1f3f7f"/><path d="M10 26 24 14l14 12v17H28V31h-8v12H10z" fill="#1f3f7f"/>',CENTERS.length,'Evacuation centers')}</ul>`}
+// Ring of how many people have each status. The number is written on each part and in the list beside it
+function statusRing(){const n=S.res.length,R=78,C=2*Math.PI*R,parts=STATUS_ORDER.map(k=>[k,countOf(k)]).filter(x=>x[1]),heard=S.res.filter(r=>r.status&&!['wait','unreach'].includes(r.status)).length;let at=0;
+ return `<section class="panel"><div class="ph"><h2>Resident Response Status</h2></div><div class="donut"><svg viewBox="0 0 200 200" role="img" aria-label="${parts.length?parts.map(([k,c])=>`${STATUS[k][0]}: ${c}`).join(', '):'No statuses yet'}"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#dbe4f0" stroke-width="34"/>
+${parts.map(([k,c])=>{const a=at,len=c/n*C,mid=(a+len/2)/R-Math.PI/2,gap=parts.length>1?3:0;at+=len;return `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${STATUS[k][1]}" stroke-width="34" stroke-dasharray="${len-gap} ${C}" stroke-dashoffset="${-a}" transform="rotate(-90 100 100)"><title>${STATUS[k][0]}: ${c} of ${n}</title></circle>${c/n>=.06?`<text x="${100+R*Math.cos(mid)}" y="${106+R*Math.sin(mid)}" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="700" fill="#fff">${c}</text>`:''}`}).join('')}
+<text x="100" y="${parts.length?104:108}" text-anchor="middle" font-family="sans-serif" font-size="${parts.length?27:34}" font-weight="700" fill="#17223b">${parts.length?`${heard} of ${n}`:n}</text><text x="100" y="${parts.length?123:128}" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#17223b">${parts.length?'have news':'registered'}</text></svg>
+<ul class="key">${STATUS_ORDER.map(k=>`<li><span class="dot" style="background:${STATUS[k][1]}"></span>${STATUS[k][0]}<b>${countOf(k)}</b></li>`).join('')}</ul></div>${S.sent?'':'<p class="note" style="margin:.8rem 0 0">Statuses start after the alerts are sent.</p>'}</section>`}
+const recentAlerts=()=>`<section class="panel"><div class="ph"><h2>Recent alerts</h2><button class="linkb" data-page="reports">View all →</button></div><ul class="feed">${S.log.slice(0,3).map(l=>`<li><small>${l[0]}</small><span>${esc(l[1])}</span></li>`).join('')}</ul></section>`;
+const quickActions=()=>`<section class="panel"><div class="ph"><h2>Quick actions</h2></div><div class="quick">${S.started?'<button class="pri" data-page="alerts">Continue response →</button>':'<button class="red" data-start>Start typhoon response</button>'}<button disabled>Request MDRRMO help <small>(coming in Phase 2)</small></button><button class="q2" id="printlist">Print list</button></div></section>`;
+
 // The form for adding or editing a person. S.form.v keeps what was typed, so nothing is lost when the page redraws
 const FORM_TITLES=['','Lola','Lolo','Tita','Tito'];
 function formValues(r){return r?{'a-name':r.name,'a-age':r.age,'a-title':r.title,'a-phone':r.phone,'a-lang':r.lang,'a-purok':r.purok,'a-zone':r.zone,'a-home':r.home,'a-access':r.access,'a-diff':r.diff,'a-bring':r.bring,'a-tell':r.tell,'a-fam':r.family,'a-alert':r.alert===autoAlert(r.flags,r.phone)?'auto':r.alert,needs:[...r.flags]}:{'a-purok':'Purok 1','a-zone':3,'a-diff':2,'a-alert':'auto','a-phone':'none','a-lang':'il',needs:[]}}
 function personForm(){const v=S.form.v,editing=S.form.id!==null,val=k=>esc(v[k]??''),text=(id,label,extra='')=>`<div><label for="${id}">${label}</label><input id="${id}" value="${val(id)}" ${extra}></div>`,
   pick=(id,label,o)=>`<div><label for="${id}">${label}</label><select id="${id}">${o.map(([k,t])=>`<option value="${k}" ${String(v[id]??'')===String(k)?'selected':''}>${t}</option>`).join('')}</select></div>`;
- return `<form id="add" class="confirm"><p style="margin:0 0 .6rem"><b>${editing?'Edit details':'Add a person'}</b></p><div class="g2">
+ return `<form id="add"><div class="g2">
 ${text('a-name','Full name','required')}${text('a-age','Age','type="number" min="1" max="120" required')}
 ${pick('a-title','How to address them',FORM_TITLES.map(t=>[t,t||'First name only']))}${pick('a-phone','Phone access',Object.entries(PHONE_LABEL))}
 ${pick('a-lang','Language',Object.entries(LANG))}${pick('a-purok','Purok',Object.entries(RESPONDERS).map(([p,x])=>[p,`${p} (${x.name})`]))}
@@ -508,7 +577,7 @@ ${S.form.error?`<p class="stale" role="alert">${S.form.error}</p>`:''}
 ${editing?'':`<label class="ck" style="margin-top:.8rem"><input type="checkbox" id="a-ok" required ${v['a-ok']?'checked':''}> They (or their guardian) agreed to be listed and know they can leave anytime</label>`}
 <div class="row" style="margin-top:.8rem"><button class="pri">${editing?'Save changes':'Save person'}</button><button type="button" id="addcancel">Cancel</button></div></form>`}
 
-/* ========== SCREENS: each entry returns the HTML for one step or side sheet ========== */
+/* ========== SCREENS: each entry returns the HTML for one step or side sheet; PAGE_VIEW below does the pages ========== */
 const SCREENS={
 // Step 1: Check bulletin
 bulletin:()=>{const lock=S.bul.ok&&S.sent;return `<p class="lead">Paste the official bulletin, then check what the AI read.</p>
@@ -521,7 +590,7 @@ ${S.bul.ok?`<p style="color:var(--g);font-weight:700;margin:.8rem 0 0">✓ Every
 // Step 2: Who goes first
 rank:()=>`<p class="lead">Moving someone up needs a reason.</p>
 <div class="row" style="margin-bottom:.8rem"><button id="printlist">Print list</button><button id="score" aria-expanded="${S.score}">${S.score?'Hide score':'Show score'}</button></div>
-${S.score?`<div class="card" style="margin-bottom:.8rem;text-align:center"><b class="mono">priority = hazard × need × difficulty − support</b><div class="note">need +1 if they have no phone · hazard = zone (1–3) × signal strength (now ${signalStrength()}${S.bul.ok?'':', check the bulletin to update'})</div></div>`:''}
+${S.score?`<div class="card" style="margin-bottom:.8rem;text-align:center"><b>priority = hazard × need × difficulty − support</b><div class="note">need +1 if they have no phone · hazard = zone (1–3) × signal strength (now ${signalStrength()}${S.bul.ok?'':', check the bulletin to update'})</div></div>`:''}
 <div class="stack">${queue().map((r,i)=>{const c=score(r);return`<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="num" style="background:${scoreColour(c.s)}">${i+1}</span><div style="flex:1"><div class="row sp"><span class="name">${esc(r.name)}, ${r.age}</span>${S.score?`<span class="pill" style="background:${scoreColour(c.s)}">Score ${c.s}</span>`:''}</div><div>${esc(reasons(r))}</div>
 ${S.score?`<div class="note">hazard ${c.hz} (${ZONE[r.zone]} zone × ${signalStrength()}) × need ${c.nd}${r.phone==='none'?' (+1 no phone)':''} × difficulty ${r.diff} − support ${r.sup}</div>`:''}${r.pin?`<div class="note" style="color:var(--o)">Moved up by officer: ${esc(r.pin)}</div>`:''}
 ${r.pin?`<button class="linkb" data-unpin="${r.id}" aria-label="Undo move of ${esc(r.name)}" style="margin-top:.3rem">Undo move</button>`:S.pinAsk===r.id?`<div class="row" style="margin-top:.5rem"><input id="why" value="${esc(S.why)}" aria-label="Reason for moving up" placeholder="Reason for moving up (required)" style="flex:1 1 12rem"><button class="pri" id="pin-ok">Save</button><button id="pin-no">Cancel</button></div>`:`<button class="linkb" data-pin="${r.id}" style="margin-top:.3rem">Move to top…</button>`}</div></div></div>`}).join('')}</div>`,
@@ -546,7 +615,7 @@ ${p.done&&!settled(p)?`<div class="row" style="margin-top:.5rem">${nextActions(r
 
 // Step 5: Everyone safe?
 status:()=>!S.sent?blocked('Send the alerts first.','notify'):(()=>{const O=['rescue','notfound','unreach','wait','evac','safe'],L=S.res.filter(r=>S.filt==='all'||r.status===S.filt).sort((a,b)=>O.indexOf(a.status)-O.indexOf(b.status));
-return `${S.finished&&!whatIsLeft('status')?`<div class="finish" role="status"><b style="color:var(--g);font-size:1.15rem">✓ Everyone is safe or evacuated. Response complete.</b><div class="note">Started ${esc(S.started)} · finished ${esc(S.finished)}. Every decision is in the activity log.</div><button data-open="log" style="margin-top:.6rem">View activity log</button></div>`:''}<p class="lead">Mark everyone “Safe at home” or “Evacuated”. With no update, every 30 minutes: call the responder, then the backup, then you can send a team.</p>
+return `${S.finished&&!whatIsLeft('status')?`<div class="finish" role="status"><b style="color:var(--g);font-size:1.15rem">✓ Everyone is safe or evacuated. Response complete.</b><div class="note">Started ${esc(S.started)} · finished ${esc(S.finished)}. Every decision is in the activity log.</div><button data-page="reports" style="margin-top:.6rem">View activity log</button></div>`:''}<p class="lead">Mark everyone “Safe at home” or “Evacuated”. With no update, every 30 minutes: call the responder, then the backup, then you can send a team.</p>
 <div class="row sp"><span class="note">Time since alerts (simulated): <b>${S.sim} of 120 min</b></span><button id="tick" ${S.sim>=120?'disabled':''}>Demo: skip 30 minutes</button></div><div class="clock"><i style="width:${S.sim/120*100}%"></i></div>
 <section class="sect"><h3>People (${S.res.length})</h3><div class="sbox">${S.filt==='all'?'':`<div class="row sp" style="margin-bottom:.6rem"><b>Showing only: ${STATUS[S.filt][0]} (${L.length})</b><button data-f="all">Show everyone</button></div>`}<div class="stack">${L.map(r=>`<div class="card" style="border-left:6px solid ${STATUS[r.status][1]}"><div class="row sp"><span class="name">#${rankOf(r)} ${esc(r.name)}</span><span class="pill" style="background:${STATUS[r.status][1]}">${STATUS[r.status][0]}</span></div><div class="note">${esc(r.purok)}, ${esc(r.home)} · ${r.team?(r.stage==='done'?`${r.status==='safe'?'Checked':'Rescued'} by Team ${r.team}`:`<b style="color:var(--r)">Team ${r.team}: ${stageText(r)}</b>`):r.status==='notfound'?`<b style="color:var(--v)">Not at home when Team ${r.triedBy} arrived</b>`:!isSafe(r)&&!wasTold(r)?`<b style="color:var(--r)">${esc(responderFor(r).name)} has not been told yet</b>`:r.status==='wait'?`No report yet from ${esc(responderFor(r).name)}`:r.status==='unreach'&&r.esc?['',`Calling again: ${esc(responderFor(r).name)}`,`Passed to backup: ${esc(responderFor(r).backup)}`,`No word from ${esc(responderFor(r).name)} or ${esc(responderFor(r).backup)}`][r.esc]:`Responder: ${esc(responderFor(r).name)}`}</div><div class="row" style="margin-top:.5rem">${nextActions(r)}<button data-person="${r.id}" aria-label="Details for ${esc(r.name)}">Details</button></div></div>`).join('')||'<p class="note">No one in this group.</p>'}</div>
 <div class="filters" role="group" aria-label="Filter by status">${[['all','All',S.res.length],...O.map(k=>[k,STATUS[k][0],S.res.filter(r=>r.status===k).length])].map(([k,t,n])=>`<button data-f="${k}" aria-pressed="${S.filt===k}">${t} (${n})</button>`).join('')}</div></div></section>
@@ -563,17 +632,23 @@ ${!S.sent?'':r.status==='rescue'?`<section class="sect"><h3>Rescue</h3><div clas
 :`<section class="sect"><h3>Set status</h3><div class="sbox">${checkPrompt(r)?`<div class="row">${checkPrompt(r)}</div>`:''}<div class="big4">${['safe','evac','rescue','unreach'].map(k=>`<button data-set="${k}" aria-pressed="${r.status===k}" style="border-color:${STATUS[k][1]};${r.status===k?'background:'+STATUS[k][1]:'color:'+STATUS[k][1]}">${STATUS[k][0]}</button>`).join('')}</div></div></section>`}
 <section class="sect"><h3>Record</h3><div class="sbox">${S.removing?`<p style="margin:0 0 .6rem"><b>Remove ${esc(r.name)} from the list? This deletes their record.</b></p><div class="row"><button class="red" id="rmyes">Yes, remove</button><button id="rmno">Cancel</button></div>`:`<div class="row"><button id="editp">Edit details</button>${S.sent?'':'<button id="rm">Remove from list</button>'}</div>${S.sent?'<p class="note" style="margin:.5rem 0 0">People can be removed after the response ends.</p>':''}`}</div></section>`},
 
-// Side sheet: list of people and the add-a-person form
-people:()=>`<p class="lead">People who can't receive or act on a warning alone. Registered with consent.</p>
-<div class="row" style="margin-bottom:.8rem"><input id="q" placeholder="Search by name or need" aria-label="Search people" style="flex:1 1 12rem" value="${esc(S.q)}"><button id="addbtn">+ Add a person</button></div>
-${S.note?`<p role="status" style="color:var(--g);font-weight:700;margin:0 0 .8rem">✓ ${esc(S.note)}</p>`:''}${S.form?personForm():''}
-<div class="stack">${S.res.filter(r=>!S.q||(r.name+' '+r.flags.join(' ')+' '+PHONE_LABEL[r.phone]).toLowerCase().includes(S.q.toLowerCase())).map(r=>`<button class="card" data-person="${r.id}" style="text-align:left;font-weight:400"><div class="row sp"><span class="name">${esc(r.name)}, ${r.age}</span><span class="tag" style="font-weight:700">${PHONE_LABEL[r.phone]}</span></div><div class="note">${esc(r.purok)} · ${esc(r.home)}</div><div>${r.flags.map(f=>`<span class="tag">${esc(f)}</span>`).join('')}</div><div class="note">Responder: <b>${esc(responderFor(r).name)}</b> · Direct alert: ${ALERT_LABEL[r.alert]}</div></button>`).join('')||'<p class="note">No one matches that search.</p>'}</div>`,
-
-// Side sheet: activity log
-log:()=>`<p class="lead">Every decision, with the time.</p><button id="printlog" style="margin-bottom:.8rem">Print log</button><ol class="log">${S.log.map(l=>`<li><span class="note mono">${l[0]}</span> ${esc(l[1])}</li>`).join('')}</ol>`,
-
-// Side sheet: settings
-settings:()=>`<div class="stack"><button id="reset">Start the demo over</button></div><p class="note" style="margin-top:1rem">All people, places, bulletins and replies in this demo are made up.</p>`
+// Side sheet: add a person, or edit one
+form:()=>personForm()
+};
+// The need that counts most, for the resident cards
+const topNeed=r=>[...r.flags].sort((a,b)=>(NEEDS[b]||0)-(NEEDS[a]||0))[0];
+const PAGE_VIEW={
+dashboard:()=>`<div class="row1">${weatherCard()}${advisory()}</div>${tiles()}<div class="row2">${mapPanel()}${statusRing()}</div><div class="row3">${forecastCard()}${recentAlerts()}${quickActions()}</div>`,
+map:()=>mapPanel('mapfull'),
+// Before a response this page only offers START; during one it shows the guided steps
+alerts:()=>S.started?stepView()+(['rank','status'].includes(S.step)?`<div class="side">${mapPanel()}</div>`:''):`<div class="row1" style="grid-template-columns:minmax(0,1fr)">${advisory()}${recentAlerts()}</div>`,
+residents:()=>`<section class="panel"><div class="ph"><h2>Registered people (${S.res.length})</h2><span class="note">People who can't receive or act on a warning alone. Registered with consent.</span></div>
+<div class="row" style="margin-bottom:.8rem"><input id="q" placeholder="Search by name or need" aria-label="Search people" style="flex:1 1 12rem" value="${esc(S.q)}"><button class="pri" id="addbtn">+ Add a person</button></div>
+${S.note?`<p role="status" style="color:var(--g);font-weight:700;margin:0 0 .8rem">✓ ${esc(S.note)}</p>`:''}
+<div class="people">${queue().filter(r=>!S.q||(r.name+' '+r.flags.join(' ')+' '+PHONE_LABEL[r.phone]).toLowerCase().includes(S.q.toLowerCase())).map(r=>`<button data-person="${r.id}"><span class="num" style="background:${personColour(r)}">${rankOf(r)}</span><span><span class="name">${esc(r.name)}, ${r.age}</span><br>${esc(topNeed(r))} · ${PHONE_LABEL[r.phone]}</span>${r.status?`<span class="pill" style="background:${STATUS[r.status][1]}">${STATUS[r.status][0]}</span>`:'<span class="tag">Registered</span>'}</button>`).join('')||'<p class="note">No one matches that search.</p>'}</div><p class="note" style="margin:.8rem 0 0">Numbers show who goes first. Press a name for details.</p></section>`,
+centers:()=>`<div class="people">${CENTERS.map(([name,has])=>{const go=S.res.filter(r=>shelterName(r)===name);return `<section class="panel"><div class="ph"><h2>${name}</h2><span class="tag">${has}</span></div><p style="margin:0"><b>${go.length}</b> registered people go here<br><b>${go.filter(r=>r.status==='evac').length}</b> marked Evacuated</p></section>`}).join('')}</div>`,
+reports:()=>`<section class="panel"><div class="ph"><h2>Activity log</h2><span class="row"><button id="printlog">Print log</button><button id="printlist">Print list</button></span></div><p class="lead">Every decision, with the time.</p><ol class="log">${S.log.map(l=>`<li><span class="note">${l[0]}</span> ${esc(l[1])}</li>`).join('')}</ol></section>`,
+settings:()=>`<section class="panel"><div class="row"><button data-big aria-pressed="${document.documentElement.classList.contains('big')}">A+ Larger text</button><button id="reset">Start the demo over</button></div><p class="note" style="margin:1rem 0 0">All people, places, bulletins and replies in this demo are made up.<br>Simple pattern matching stands in for the AI. No real messages are sent.<br>Ilocano and Tagalog wording is a draft for native speakers to check.</p></section>`
 };
 
 /* ========== KEEPING KEYBOARD FOCUS ========== */
@@ -582,7 +657,7 @@ function focusKey(){const a=document.activeElement,box=a&&a.closest('#sbody,#mai
  const at=[...a.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join(''),card=a.closest('.card');
  return{box:box.id,sel:a.id?'#'+a.id:at?a.tagName.toLowerCase()+at:null,card:card?[...box.querySelectorAll('.card')].indexOf(card):-1}}
 function refocus(k){if(!k||document.activeElement!==document.body)return;const box=$(k.box);let t=k.sel&&box.querySelector(k.sel);
- if(!t||t.disabled){const c=[...box.querySelectorAll('.card')];t=k.card>=0&&c.length?c[Math.min(k.card,c.length-1)]:k.box==='sbody'?document.querySelector('.shead [data-close]'):$('steph')||$('start');if(t&&t.classList.contains('card')&&!t.matches('button'))t.tabIndex=-1}
+ if(!t||t.disabled){const c=[...box.querySelectorAll('.card')];t=k.card>=0&&c.length?c[Math.min(k.card,c.length-1)]:k.box==='sbody'?document.querySelector('.shead [data-close]'):$('steph')||$('pageh');if(t&&t.classList.contains('card')&&!t.matches('button'))t.tabIndex=-1}
  if(t)t.focus({preventScroll:true})}
 
 /* ========== UNDO ========== */
@@ -609,27 +684,25 @@ function stepView(){const k=S.step,i=STEPS.indexOf(k),why=whatIsLeft(k),nx=STEPS
 // Redraws the whole page from S; called after every change
 function render(){
  document.body.classList.remove('printing');
- const key=focusKey(),on=!!S.started,tot=S.res.length,has=S.res.filter(isSafe).length,c=k=>S.res.filter(r=>r.status===k).length;
- $('sum').innerHTML=on?`<b class="t">Typhoon: ${has} of ${tot} safe or evacuated</b><span class="chips">${['rescue','notfound','unreach','wait','evac','safe'].map(k=>`<span class="chip"><span class="dot" style="background:${STATUS[k][1]}"></span>${STATUS[k][0]} <b>${c(k)}</b></span>`).join('')}</span>`
- :`<p class="intro"><b>Is a typhoon coming?</b><br>Press the red button. The page will guide you through 5 steps, one at a time.</p><button class="start" id="start">START TYPHOON RESPONSE<small lang="tl">Simulan ang pagresponde sa bagyo</small></button>`;
- $('ban').hidden=$('bar').hidden=!on;
- $('ban').innerHTML=!on?'':S.endAsk?`<span>End the response? This clears everything, including people you added, and resets the demo.</span><span class="row"><button id="endno">Keep going</button><button class="ghost" id="endyes">Yes, end response</button></span>`
+ const key=focusKey(),on=!!S.started,inSteps=on&&S.page==='alerts',tot=S.res.length,has=S.res.filter(isSafe).length;
+ $('pageh').textContent=S.page==='dashboard'?'Welcome to Brgy. Sample!':PAGES[S.page][0];$('tagline').textContent=S.page==='dashboard'?'Stay prepared, keep the community safe!':'';
+ document.querySelectorAll('#pages button').forEach(x=>x.dataset.page===S.page?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+ $('sum').hidden=$('bar').hidden=!inSteps;$('ban').hidden=!on||S.page==='dashboard';$('ban').className=inSteps?'ban low':'ban';
+ $('sum').innerHTML=!inSteps?'':`<b>${has} of ${tot} safe or evacuated</b><span class="chips">${STATUS_ORDER.map(k=>`<span class="chip"><span class="dot" style="background:${STATUS[k][1]}"></span>${STATUS[k][0]} <b>${countOf(k)}</b></span>`).join('')}</span>`;
+ $('ban').innerHTML=!on?'':!inSteps?`<span>Response active · <span style="white-space:nowrap">Step ${STEPS.indexOf(S.step)+1} of 5</span></span><button data-page="alerts">Continue →</button>`:S.endAsk?`<span>End the response? This clears everything, including people you added, and resets the demo.</span><span class="row"><button id="endno">Keep going</button><button class="ghost" id="endyes">Yes, end response</button></span>`
  :`<span>TYPHOON RESPONSE ACTIVE · started ${esc(S.started)}</span><button id="end">End response</button>`;
- $('bar').innerHTML=!on?'':`<ol>${STEPS.map((k,i)=>{const d=isDone(k);return`<li class="${d?'done':''}"><button data-step="${k}" ${k===S.step?'aria-current="step"':''} ${canOpen(k)?'':'disabled'}><span class="sn" aria-hidden="true">${d?'✓':i+1}</span><span><span class="sr">Step ${i+1}: </span>${TITLE[k]}${d?'<span class="sr"> (completed)</span>':''}</span></button></li>`}).join('')}</ol>`;
- const inStep=r=>S.step==='replies'&&S.rep.some(p=>p.id===r.id&&p.done); /* team buttons already on their reply card */
- const need=S.res.filter(r=>r.status==='rescue'&&!r.team&&!inStep(r)),q=queue(),changed=S.step==='notify'?0:changedKeys().length;
- const mapP=`<section class="panel" aria-label="Map"><div class="maph"><p class="lbl">Brgy. Sample · homes of registered people</p><span class="note">${S.bul.ok?'Signal No. '+esc(S.bul.f.level)+' · leave by '+esc(S.bul.f.by):'No bulletin confirmed yet'}</span></div>${map()}<p class="note" style="margin:.5rem 0 0">Numbers show who goes first. Tap a number to open that person. A letter beside a pin shows the assigned rescue team. Made-up map.</p></section>`;
- const listP=`<section class="panel" aria-label="Registered people"><div class="maph" style="margin:0"><p class="lbl">Registered people (${tot})</p><button class="linkb" data-open="people">Open list of people</button></div><ol class="list">${q.map((r,i)=>`<li><button data-person="${r.id}"><span class="num" style="background:${personColour(r)}">${i+1}</span><span>${esc(r.name)}<small>${r.status?STATUS[r.status][0]:esc(r.flags[0])+' · '+PHONE_LABEL[r.phone]}</small></span></button></li>`).join('')}</ol></section>`;
+ $('bar').innerHTML=!inSteps?'':`<ol>${STEPS.map((k,i)=>{const d=isDone(k);return`<li class="${d?'done':''}"><button data-step="${k}" ${k===S.step?'aria-current="step"':''} ${canOpen(k)?'':'disabled'}><span class="sn" aria-hidden="true">${d?'✓':i+1}</span><span><span class="sr">Step ${i+1}: </span>${TITLE[k]}${d?'<span class="sr"> (completed)</span>':''}</span></button></li>`}).join('')}</ol>`;
+ const inStep=r=>inSteps&&S.step==='replies'&&S.rep.some(p=>p.id===r.id&&p.done); /* team buttons already on their reply card */
+ const need=S.res.filter(r=>r.status==='rescue'&&!r.team&&!inStep(r)),changed=inSteps&&S.step==='notify'?0:changedKeys().length;
  // Steps 2 and 5 use the map; step 3 is full width; steps 1 and 4 are centred
- const withMap=S.step==='rank'||S.step==='status';
- $('main').className=!on?'main':withMap?'main on':S.step==='notify'?'main on wide':'main on solo';
- $('main').innerHTML=(need.length&&(S.step!=='status'||S.filt!=='all')?`<div class="urgent" role="alert"><span>${need.length} ${need.length>1?'people need':'person needs'} a rescue team: ${need.map(r=>esc(r.name.split(' ')[0])).join(', ')}</span><button data-person="${need[0].id}">Choose a team</button></div>`:'')
+ $('main').className=!inSteps?'main':['rank','status'].includes(S.step)?'main on':S.step==='notify'?'main on wide':'main on solo';
+ $('main').innerHTML=(need.length&&(!inSteps||S.step!=='status'||S.filt!=='all')?`<div class="urgent" role="alert"><span>${need.length} ${need.length>1?'people need':'person needs'} a rescue team: ${need.map(r=>esc(r.name.split(' ')[0])).join(', ')}</span><button data-person="${need[0].id}">Choose a team</button></div>`:'')
  +(changed?`<div class="urgent upd" role="status"><span>${changed} ${changed>1?'messages':'message'} to send: something changed after the alerts went out</span><button data-open="notify">Review and send</button></div>`:'')
- +(on?stepView()+(withMap?`<div class="side">${mapP}</div>`:''):mapP+listP);
- if(S.sheet){$('stitle').textContent=S.sheet==='person'?'Person #'+rankOf(byId(S.pid)):TITLE[S.sheet];$('sbody').innerHTML=SCREENS[S.sheet]()+(S.sheet==='person'?undoBar():'')}
+ +PAGE_VIEW[S.page]();
+ if(S.sheet){$('stitle').textContent=S.sheet==='person'?'Person #'+rankOf(byId(S.pid)):S.form.id!==null?'Edit details':'Add a person';$('sbody').innerHTML=SCREENS[S.sheet]()+(S.sheet==='person'?undoBar():'')}
  $('shell').className=S.sheet?'open':'';
- document.querySelectorAll('.band,#ban,#bar,#main').forEach(x=>x.inert=!!S.sheet);
- const say=!on?'':(S.undo?S.undo.msg+'. ':'')+(whatIsLeft(S.step)||TITLE[S.step]+': done. Press '+(S.step==='status'?'Finish':'Next')+'.');if($('live').textContent!==say)$('live').textContent=say;
+ $('app').inert=!!S.sheet;
+ const say=!inSteps?(S.undo?S.undo.msg:''):(S.undo?S.undo.msg+'. ':'')+(whatIsLeft(S.step)||TITLE[S.step]+': done. Press '+(S.step==='status'?'Finish':'Next')+'.');if($('live').textContent!==say)$('live').textContent=say;
  refocus(key);
 }
 // Open and close the side sheets
@@ -638,17 +711,21 @@ function closeSheet(){if(S.form&&S.form.id!==null)S.form=null;S.sheet=null;rende
 
 /* ========== EVENT HANDLERS ========== */
 // Keyboard: Escape closes sheets; Enter or Space opens a map pin
-document.addEventListener('keydown',e=>{if($('teamwarn').open)return;if(e.key==='Escape'){if(S.sheet)closeSheet();else if(S.endAsk){S.endAsk=false;render();$('end').focus()}}const g=e.target.closest&&e.target.closest('g[data-person]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSheet('person',+g.dataset.person)}});
+document.addEventListener('keydown',e=>{if($('teamwarn').open)return;if(e.key==='Escape'){if(S.sheet)closeSheet();else if(menuOpen()){toggleMenu(false);$('menu').focus()}else if(S.endAsk){S.endAsk=false;render();$('end').focus()}}const g=e.target.closest&&e.target.closest('g[data-person]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSheet('person',+g.dataset.person)}});
 document.addEventListener('pointerdown',()=>pressing=true);
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>setTimeout(()=>pressing=false)));
 // Every click on the page comes through here
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-close]'))return closeSheet();
+ if(e.target.closest('[data-navclose]')){toggleMenu(false);return $('menu').focus()}
+ if(e.target.closest('.skip')){e.preventDefault();return $('main').focus()}
  const g=e.target.closest('[data-person]');if(g)return openSheet('person',+g.dataset.person);
- const o=e.target.closest('[data-open]');if(o)return STEPS.includes(o.dataset.open)?goStep(o.dataset.open):openSheet(o.dataset.open);
+ const o=e.target.closest('[data-open]');if(o)return goStep(o.dataset.open);
  const b=e.target.closest('button');if(!b)return;const r=byId(b.dataset.for??S.pid);
  // Starting, moving between steps, finishing and ending
- if(b.id==='start'){S.started=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});log('Typhoon response started');return goStep('bulletin')}
+ if(b.id==='menu')return toggleMenu(true);
+ if(b.dataset.page)return goPage(b.dataset.page);
+ if(b.hasAttribute('data-start')){S.started=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});log('Typhoon response started');return goStep('bulletin')}
  if(b.dataset.step)return goStep(b.dataset.step);
  if(b.id==='next'){if(S.step==='rank'&&!S.ranked){S.ranked=true;log('Officer reviewed who goes first')}return goStep(STEPS[STEPS.indexOf(S.step)+1])}
  if(b.id==='finish'){S.undo=null;S.finished=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});log('Everyone is safe or evacuated: response complete');render();return toStep()}
@@ -656,13 +733,13 @@ document.addEventListener('click',e=>{
  if(b.id==='endno'){S.endAsk=false;render();return $('end').focus()}
  if(b.id==='endyes'){fresh();log('Response ended by officer; demo reset');render();scrollTo(0,0);return $('start').focus({preventScroll:true})}
  // Larger text, reset, add, edit or remove a person
- if(b.id==='big'){b.setAttribute('aria-pressed',document.documentElement.classList.toggle('big'));return}
- if(b.id==='reset'){if(S.started)return askEnd();fresh();log('Demo started over');return render()}
- if(b.id==='addbtn'){if(!S.form||S.form.id!==null)S.form={id:null,v:formValues()};S.note='';render();$('a-name').focus();return}
- if(b.id==='editp'){S.form={id:r.id,v:formValues(r)};S.sheet='people';S.note='';render();$('sbody').scrollTop=0;$('a-name').focus();return}
- if(b.id==='addcancel'){const id=S.form.id;S.form=null;if(id!==null)return openSheet('person',id);render();return $('addbtn').focus()}
+ if(b.hasAttribute('data-big')){const big=document.documentElement.classList.toggle('big');document.querySelectorAll('[data-big]').forEach(x=>x.setAttribute('aria-pressed',big));return}
+ if(b.id==='reset'){if(S.started)return askEnd();fresh();log('Demo started over');render();scrollTo(0,0);return $('pageh').focus({preventScroll:true})}
+ if(b.id==='addbtn'){if(!S.form||S.form.id!==null)S.form={id:null,v:formValues()};openSheet('form');$('a-name').focus();return}
+ if(b.id==='editp'){S.form={id:r.id,v:formValues(r)};S.sheet='form';render();$('sbody').scrollTop=0;$('a-name').focus();return}
+ if(b.id==='addcancel'){const id=S.form.id;S.form=null;if(id!==null)return openSheet('person',id);return closeSheet()}
  if(b.id==='rm'||b.id==='rmno'){S.removing=b.id==='rm';render();return $(S.removing?'rmno':'rm').focus()}
- if(b.id==='rmyes'){if(S.sent)return;S.res=S.res.filter(x=>x!==r);delete S.edits['resident:'+r.id];S.editing=null;S.pinAsk=null;S.removing=false;S.sheet='people';S.note='Removed from the list';log('One person was removed from the list and their record deleted');render();$('sbody').scrollTop=0;return $('addbtn').focus()}
+ if(b.id==='rmyes'){if(S.sent)return;S.res=S.res.filter(x=>x!==r);delete S.edits['resident:'+r.id];S.editing=null;S.pinAsk=null;S.removing=false;S.sheet=null;S.page='residents';S.note='Removed from the list';log('One person was removed from the list and their record deleted');render();scrollTo(0,0);return $('addbtn').focus()}
  // Step 1: the officer marks each field; Next unlocks only when all are correct
  if(b.dataset.yn){document.querySelectorAll('[data-k]').forEach(i=>S.bul.f[i.dataset.k]=i.value);const K=b.dataset.key,was=S.bul.chk[K],val=S.bul.f[K]=S.bul.f[K].trim(),
    bad=!val?'empty':K==='level'&&!/^[1-5]$/.test(val)?'not a signal from 1 to 5':'',v=bad?'no':b.dataset.yn; /* empty fields and impossible signals can't be marked correct; the ranking uses the signal */S.bul.chk[K]=v;
@@ -722,13 +799,15 @@ document.addEventListener('submit',e=>{if(e.target.id!=='add')return;e.preventDe
   zone:+v('a-zone'),need:same?old.need:needLevel(flags),diff:+v('a-diff'),sup:same?old.sup:flags.includes('Lives alone')?0:1,purok,home:v('a-home'),access:v('a-access')||'No notes yet',
   ...(moved?{x:[0,470,300,140][P]+Math.round(Math.random()*60-30),y:[0,250,215,100][P]+Math.round(Math.random()*40-20)}:{})};
  if(old)Object.assign(old,data);else S.res.push({...NO_STATUS,id:Math.max(SAMPLE_PEOPLE.length-1,...S.res.map(r=>r.id))+1,...data,status:S.sent?'wait':null});
- S.form=null;log(old?`Details changed: ${data.name}`:'Added with consent: '+data.name);if(old)return openSheet('person',old.id);S.note=data.name+' was added';render();$('sbody').scrollTop=0;$('addbtn').focus()});
+ S.form=null;log(old?`Details changed: ${data.name}`:'Added with consent: '+data.name);if(old)return openSheet('person',old.id);S.note=data.name+' was added';closeSheet()});
 
 // Asks before a refresh or closed tab wipes an active response
 addEventListener('beforeunload',e=>{if(S.started){e.preventDefault();e.returnValue=''}});
 
 /* ========== START THE DEMO ========== */
 function clock(){const d=new Date();$('date').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});$('time').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
+$('pages').innerHTML=Object.entries(PAGES).map(([k,[name,icon]])=>`<li><button data-page="${k}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd">${icon}</svg>${esc(name)}</button></li>`).join('');
+matchMedia('(min-width:1100px)').addEventListener('change',()=>toggleMenu(false));
 clock();setInterval(clock,15000);
 fresh();log('Demo opened with 10 made-up residents');render();
 }
