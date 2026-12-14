@@ -18,6 +18,8 @@ There is nothing to install. An internet connection is only needed to load the f
 
 To try it, press **START TYPHOON RESPONSE**, then follow the five steps. The big button at the bottom of each step takes you to the next one.
 
+**Blank version:** add `?blank` to the end of the page address to start without the story. The list of people and the bulletin are empty, and you type in the responders' replies yourself. Use made-up names only. Nothing is sent or saved, and a refresh clears everything.
+
 ## How the demo works
 
 Everything is in one file, `index.html`. The design includes three AI jobs, and an officer checks each result before it is used:

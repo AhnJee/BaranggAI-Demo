@@ -43,6 +43,8 @@ button:disabled{background:#e4e9f0;color:#51607a;border-color:#b9c7da;cursor:not
 .nav li button:hover{background:rgba(255,255,255,.1)}
 .nav li button[aria-current]{background:#2c5297;border-left-color:#fff;color:#fff;font-weight:700}
 .nav svg{width:1.5rem;height:1.5rem;flex:none}
+/* link to the blank version: kept very faint on purpose, readable on hover, with the keyboard, and in the blank version itself */
+#modelink{margin-top:auto;padding:.3rem;font-size:.75rem;color:#26334f;text-decoration:none;align-self:flex-start}#modelink:hover,#modelink:focus-visible,#modelink.back{color:#dbe5f4;text-decoration:underline}#modelink:focus-visible{outline:3px solid var(--y)}
 .ib{background:transparent;border:0;color:#fff;padding:.3rem;min-height:2.75rem;min-width:2.75rem;display:grid;place-items:center;border-radius:.6rem}
 .ib:hover{background:rgba(255,255,255,.12)}
 .ib svg{width:30px;height:30px}
@@ -70,6 +72,7 @@ button[data-big][aria-pressed=true]{background:var(--navy);color:#fff;border-col
 .ph h2,h2.ph{font:700 1.2rem/1.25 "Atkinson Hyperlegible",sans-serif;margin:0;display:flex;gap:.6rem;align-items:center}.ph svg{width:1.7rem;height:1.7rem;flex:none}
 .row1,.row2,.row3{display:grid;gap:16px;margin-bottom:16px}
 @media(min-width:861px){.row1{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.row2{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.row3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.row1.one{grid-template-columns:minmax(0,1fr)}@media(min-width:861px){.row3.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wx{background:#2b6294 linear-gradient(100deg,#2f4f9e,#23728f);color:#fff;border-radius:12px;box-shadow:var(--sh);padding:14px 18px;display:grid;grid-template-columns:1.7fr 1fr;gap:0 1rem;align-items:center}
 .wx .cap{grid-column:1/-1;font-weight:700;font-size:.9rem}.wx .now{display:flex;gap:1rem;align-items:center}.wx .now>svg{width:clamp(4rem,9vw,6.5rem);flex:none}
 .wx .deg{font:700 2.9rem/1 var(--head);letter-spacing:-.03em;padding-top:.15em}.wx .tom{border-left:1px solid rgba(255,255,255,.7);padding-left:1rem;text-align:center}.wx .tom svg{width:3.6rem;display:block;margin:auto}
@@ -224,10 +227,11 @@ body.printing #print{display:block;color:#000;font-size:8.8pt;line-height:1.25}
 <aside class="nav" id="nav">
  <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#17223b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 24 8l18 14"/><path d="M11 19v21h26V19"/><circle cx="20" cy="27" r="3.2"/><path d="M14.5 40c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5"/><circle cx="30" cy="29" r="2.6"/><path d="M26 40c.3-3 1.8-5 4-5s3.7 2 4 5"/></svg></div><span class="bname">Ingat BarangAI</span><button class="ib" data-navclose aria-label="Hide menu" title="Hide menu"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-7 7 7 7M20 5l-7 7 7 7"/></svg></button></div>
  <nav aria-label="Pages"><ul id="pages"></ul></nav>
+ <a id="modelink" href="?blank">Blank version</a>
 </aside>
 <div class="nscrim" data-navclose></div>
 <div class="body" id="body">
- <p class="strip">Demo · Brgy. Sample, Baguio City · all people, bulletins and replies are made up</p>
+ <p class="strip" id="strip">Demo · Brgy. Sample, Baguio City · all people, bulletins and replies are made up</p>
  <div class="top"><div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#17223b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 24 8l18 14"/><path d="M11 19v21h26V19"/><circle cx="20" cy="27" r="3.2"/><path d="M14.5 40c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5"/><circle cx="30" cy="29" r="2.6"/><path d="M26 40c.3-3 1.8-5 4-5s3.7 2 4 5"/></svg></div><span class="bname">Ingat BarangAI</span><button id="menu" aria-expanded="false" aria-controls="nav"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</button></div>
  <header class="head"><button id="showmenu" aria-expanded="false" aria-controls="nav"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l7 7-7 7M12 5l7 7-7 7"/></svg>Menu</button><div><h1 id="pageh" tabindex="-1"></h1><p id="tagline"></p></div><div class="when"><b id="date"></b> <span id="time"></span></div><button id="big" data-big aria-pressed="false"><span class="aa" aria-hidden="true">A+</span>Larger text</button></header>
  <section class="ban" id="ban" aria-label="Typhoon response" hidden></section>
@@ -243,6 +247,11 @@ body.printing #print{display:block;color:#000;font-size:8.8pt;line-height:1.25}
 <noscript><p style="margin:1rem;text-align:center">This demo needs JavaScript. Please turn it on in your browser.</p></noscript>
 <script>
 {
+
+/* ========== BLANK VERSION ========== */
+// Opening the page with ?blank at the end of the address starts without the story: no people, no bulletin and no scripted replies.
+// The officer adds people, pastes a bulletin and types in the replies. Everything else works the same
+const BLANK=new URLSearchParams(location.search).has('blank');
 
 /* ========== DATA (everything here is made up) ========== */
 // Labels shown on screen; colours are CSS variables from the top of the file
@@ -312,7 +321,7 @@ const dur=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+' min '+(s%60
 // A person's status fields at the start of a response
 const NO_STATUS={status:null,esc:0,pin:null,team:null,stage:null,active:false,msgReady:false,waiting:false,waitId:0,triedBy:null,asked:false,check:false,smsTeam:null};
 // Resets the demo to its starting state
-function fresh(){S={page:'dashboard',started:null,step:'bulletin',ranked:false,finished:false,endAsk:false,undo:null,score:false,edits:{},sentMsg:{},sentFrom:{},told:{},editing:null,draft:'',draftBase:'',why:'',res:SAMPLE_PEOPLE.map((a,i)=>({id:i,name:a[0],age:a[1],title:a[1]<60?'':/^(Ernesto|Tomas)/.test(a[0])?'Lolo':'Lola',flags:a[2],phone:a[3],lang:a[4],family:a[5],tell:a[6],alert:a[7],zone:a[8],need:a[9],diff:a[10],sup:a[11],purok:a[12],home:a[13],access:a[14],bring:a[15],x:a[16],y:a[17],...NO_STATUS})),bul:{text:SAMPLE_BULLETIN,f:null,chk:{},ok:false},t0:null,tA:null,sent:false,ask:false,rep:[],repTotal:null,repLeft:0,arrivedAt:0,log:[],sim:0,filt:'all',sheet:null,pid:null,pinAsk:null,reas:null,form:null,removing:false,note:'',q:''}}
+function fresh(){S={page:'dashboard',started:null,step:'bulletin',ranked:false,finished:false,endAsk:false,undo:null,score:false,edits:{},sentMsg:{},sentFrom:{},told:{},editing:null,draft:'',draftBase:'',why:'',newRep:{id:'',text:''},res:(BLANK?[]:SAMPLE_PEOPLE).map((a,i)=>({id:i,name:a[0],age:a[1],title:a[1]<60?'':/^(Ernesto|Tomas)/.test(a[0])?'Lolo':'Lola',flags:a[2],phone:a[3],lang:a[4],family:a[5],tell:a[6],alert:a[7],zone:a[8],need:a[9],diff:a[10],sup:a[11],purok:a[12],home:a[13],access:a[14],bring:a[15],x:a[16],y:a[17],...NO_STATUS})),bul:{text:BLANK?'':SAMPLE_BULLETIN,f:null,chk:{},ok:false},t0:null,tA:null,sent:false,ask:false,rep:[],repTotal:null,repLeft:0,arrivedAt:0,log:[],sim:0,filt:'all',sheet:null,pid:null,pinAsk:null,reas:null,form:null,removing:false,note:'',q:''}}
 // Finds a person by id (people can be removed, so ids are not list positions)
 const byId=id=>S.res.find(r=>r.id===+id);
 // Adds a line to the activity log
@@ -419,8 +428,8 @@ const isSafe=r=>r.status==='safe'||r.status==='evac';
 /* ========== STEPS: what is done, what is left, moving between them ========== */
 /* a step is done when whatIsLeft() has nothing to say; whatIsLeft() is also the reason shown above the Next button */
 function whatIsLeft(k){const n=(c,one,many)=>c+' '+(c===1?one:many);
- if(k==='bulletin'){const f=S.bul.f;if(S.bul.ok)return '';if(!f)return 'First, press “Read this bulletin”.';const c=Object.keys(f).filter(x=>S.bul.chk[x]!=='ok').length;return n(c,'field','fields')+' left to mark ✓ Correct.'}
- if(k==='rank')return S.bul.ok?'':'Check the bulletin first.';
+ if(k==='bulletin'){const f=S.bul.f;if(S.bul.ok)return '';if(!f)return BLANK?'First, paste a bulletin and press “Read this bulletin”.':'First, press “Read this bulletin”.';const c=Object.keys(f).filter(x=>S.bul.chk[x]!=='ok').length;return n(c,'field','fields')+' left to mark ✓ Correct.'}
+ if(k==='rank')return !S.bul.ok?'Check the bulletin first.':BLANK&&!S.res.length?'Add at least one person on the Residents page first.':'';
  if(k==='notify')return S.sent?(S.editing&&S.bul.ok?'Save or cancel the message you are editing.':''):!S.bul.ok?'Check the bulletin first.':S.editing?'Save or cancel the message you are editing.':outdatedCount()?n(outdatedCount(),'edited message is','edited messages are')+' out of date. Check the red note.':S.ask?'Press “Yes, send now” to send the alerts.':'Read the messages, then press “Click to Approve and Send Alerts” below them.';
  if(k==='replies'){if(!S.sent)return 'Send the alerts first.';const c=S.rep.filter(p=>!p.done).length,w=S.repLeft;if(w)return c?`${n(c,'reply','replies')} left to decide, ${w} still coming.`:`Waiting for ${n(w,'reply','replies')}…`;return S.repTotal===null?'Waiting for replies…':c?n(c,'reply','replies')+' left to decide.':''}
  if(!S.sent)return 'Send the alerts first.';const c=S.res.filter(r=>!isSafe(r)).length;return c?n(c,'person is','people are')+' not yet safe or evacuated.':''}
@@ -470,10 +479,10 @@ function updateTeams(){S.res.forEach(r=>{if(r.active&&!(r.team&&r.status==='resc
 function waitForShelter(r){const session=S,id=++r.waitId;r.waiting=true;
  setTimeout(()=>{if(S!==session||r.waitId!==id)return;r.waiting=false;if(r.status!=='notfound')return;r.msgReady=true;log(`Message from ${shelter(r)} about ${r.name}: He is here with us.`);showArrival()},1000*TEAM_DELAYS[Math.floor(Math.random()*TEAM_DELAYS.length)])}
 // DEMO: the team's message arrives after a random wait. The real system would receive an SMS here
-function waitForTeam(r){const session=S,id=++r.waitId;r.waiting=true;
+function waitForTeam(r){const session=S,id=++r.waitId;r.waiting=true;if(BLANK)return; /* the officer presses “They called” instead */
  setTimeout(()=>{if(S!==session||r.waitId!==id)return;r.waiting=false;r.msgReady=true;log(`Message from Team ${r.team} about ${r.name}: ${teamMessage(r)}`);showArrival()},1000*TEAM_DELAYS[Math.floor(Math.random()*TEAM_DELAYS.length)])}
 // DEMO: the responders' replies arrive in random groups. The real system would receive SMS replies here
-function startReplies(){const session=S,list=SAMPLE_REPLIES.filter(([id])=>byId(id)),delays=list.map(()=>1+Math.floor(Math.random()*REPLY_MAX_SECONDS));S.repTotal=S.repLeft=list.length;if(list.length)log("Waiting for the responders' replies");
+function startReplies(){if(BLANK){S.repTotal=0;return}const session=S,list=SAMPLE_REPLIES.filter(([id])=>byId(id)),delays=list.map(()=>1+Math.floor(Math.random()*REPLY_MAX_SECONDS));S.repTotal=S.repLeft=list.length;if(list.length)log("Waiting for the responders' replies");
  new Set(delays).forEach(sec=>setTimeout(()=>{if(S!==session)return;
   list.forEach(([id,text],i)=>{if(delays[i]!==sec)return;S.rep.push({id,text,done:false});S.repLeft--;log(`Reply received from ${responderFor(byId(id)).name} about ${byId(id).name}`)});
   S.arrivedAt=Date.now();showArrival()},sec*1000))}
@@ -512,6 +521,10 @@ ${asked?`<div class="sms" style="width:100%"><span class="note">${r.msgReady?'Me
 function nextActions(r){if(isSafe(r))return '';
  if(r.status==='rescue')return r.team?teamUpdate(r,true):`<b style="width:100%">Choose a rescue team to text:</b>${teamBtns(r)}`;
  return (r.status==='notfound'?whereToCheck(r):checkPrompt(r))+['safe','evac','rescue'].map(k=>`<button data-set="${k}" data-for="${r.id}" style="border:2px solid ${STATUS[k][1]};color:${STATUS[k][1]}">${STATUS[k][0]}</button>`).join('')}
+
+// Blank version: the officer types in what a responder replied, and it is sorted like any other reply
+function replyForm(){const people=queue().filter(wasTold),next=people.find(r=>!S.rep.some(p=>p.id===r.id)),pick=S.newRep.id||(next||people[0]||{}).id;
+ return people.length?`<form id="addrep" class="confirm"><div class="g2"><div><label for="rep-who">Who is the reply about?</label><select id="rep-who">${people.map(r=>`<option value="${r.id}" ${+pick===r.id?'selected':''}>${esc(r.name)} (${esc(responderFor(r).name)})</option>`).join('')}</select></div><div><label for="rep-text">What did the responder reply?</label><input id="rep-text" value="${esc(S.newRep.text)}" placeholder="e.g. 1, 2, or: hindi makalabas" autocomplete="off"></div></div><button class="pri" style="margin-top:.7rem">Add reply</button></form>`:'<p class="note">No one has been told yet.</p>'}
 
 /* plain-language reasons for a person's place in the list; the score itself is behind "Show score" */
 function reasons(r){const kind={'Purok 3':' landslide risk','Purok 2':' flood risk'}[r.purok]||' risk area';return [ZONE[r.zone]+kind,...r.flags,r.phone==='none'?'No phone':'',r.diff>=3?'Hard to reach':''].filter(Boolean).join(' · ')}
@@ -552,7 +565,7 @@ const forecastCard=()=>`<section class="panel"><div class="ph"><h2>Sample foreca
 // The advisory banner: START before a response, the current bulletin and Continue during one
 const WARN_ICON='<svg aria-hidden="true" viewBox="0 0 48 44"><path d="M24 3 46 41H2z" fill="#c8102e" stroke="#c8102e" stroke-width="4" stroke-linejoin="round"/><path d="M24 15v13" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="35.500" r="2.800" fill="#fff"/></svg>';
 function advisory(){const f=S.bul.f||{},done=S.finished&&!whatIsLeft('status');
- if(!S.started)return `<section class="adv calm" aria-labelledby="advh"><div><h2 id="advh">No active advisory</h2><p>Is a typhoon coming? Press the red button. It guides you through 5 steps.</p></div><button class="start" id="start" data-start>START TYPHOON RESPONSE<small lang="tl">Simulan ang pagresponde sa bagyo</small></button></section>`;
+ if(!S.started)return `<section class="adv calm" aria-labelledby="advh"><div><h2 id="advh">No active advisory</h2><p>${BLANK&&!S.res.length?'This list is empty. Add people first, then press the red button.</p><button data-page="residents" style="margin-top:.5rem">Add people</button>':'Is a typhoon coming? Press the red button. It guides you through 5 steps.</p>'}</div><button class="start" id="start" data-start>START TYPHOON RESPONSE<small lang="tl">Simulan ang pagresponde sa bagyo</small></button></section>`;
  return `<section class="adv ${done?'good':''}" aria-labelledby="advh">${done?'':WARN_ICON}<div><h2 id="advh">${done?'✓ Everyone is safe or evacuated':S.bul.ok?`Typhoon Signal No.&nbsp;${esc(f.level)}`:'Typhoon response started'}</h2><p>${S.bul.ok?`${esc(f.area)}<br>Rain ${esc(f.rain)} · ${esc(f.hazard)}<br><b>Leave home by ${esc(f.by)}</b>`:'The bulletin is not checked yet.'}</p></div><div><b>Response active<br>Step ${STEPS.indexOf(S.step)+1} of 5</b> · ${TITLE[S.step]}<br><button class="red" data-page="alerts" style="margin-top:.4rem">Continue →</button></div></section>`}
 // Number tiles, counted from the people in the demo
 function tiles(){const n=S.res.length,ok=S.res.filter(isSafe).length,tile=(icon,num,label,small)=>`<li><svg aria-hidden="true" viewBox="0 0 48 48">${icon}</svg><span><b>${num}</b>${label}${small?`<small>${small}</small>`:''}</span></li>`;
@@ -567,6 +580,11 @@ const recentAlerts=()=>`<section class="panel"><div class="ph"><h2>Recent alerts
 const quickActions=()=>`<section class="panel"><div class="ph"><h2>Quick actions</h2></div><div class="quick">${S.started?'<button class="pri" data-page="alerts">Continue response →</button>':'<button class="red" data-start>Start typhoon response</button>'}<button disabled>Request MDRRMO help <small>(coming in Phase 2)</small></button><button class="q2" id="printlist">Print list</button></div></section>`;
 
 // The form for adding or editing a person. S.form.v keeps what was typed, so nothing is lost when the page redraws
+// Blank version: where a new pin goes. Takes the free-est of 60 random spots inside the purok, so pins do not cover each other
+const PIN_AREAS={1:[[420,600,60,165]],2:[[300,345,125,205],[140,235,205,262]],3:[[40,255,65,140]]};
+function freeSpot(P,self){const taken=[...S.res.filter(r=>r!==self).map(r=>[r.x,r.y]),...LANDMARKS.map(l=>[l[1],l[2]])];let best=null;
+ for(let i=0;i<60;i++){const a=PIN_AREAS[P][i%PIN_AREAS[P].length],x=Math.round(a[0]+Math.random()*(a[1]-a[0])),y=Math.round(a[2]+Math.random()*(a[3]-a[2])),d=Math.min(...taken.map(k=>Math.hypot(k[0]-x,k[1]-y)));if(!best||d>best.d)best={x,y,d}}
+ return{x:best.x,y:best.y}}
 const FORM_TITLES=['','Lola','Lolo','Tita','Tito'];
 function formValues(r){return r?{'a-name':r.name,'a-age':r.age,'a-title':r.title,'a-phone':r.phone,'a-lang':r.lang,'a-purok':r.purok,'a-zone':r.zone,'a-home':r.home,'a-access':r.access,'a-diff':r.diff,'a-bring':r.bring,'a-tell':r.tell,'a-fam':r.family,'a-alert':r.alert===autoAlert(r.flags,r.phone)?'auto':r.alert,needs:[...r.flags]}:{'a-purok':'Purok 1','a-zone':3,'a-diff':2,'a-alert':'auto','a-phone':'none','a-lang':'il',needs:[]}}
 function personForm(){const v=S.form.v,editing=S.form.id!==null,val=k=>esc(v[k]??''),text=(id,label,extra='')=>`<div><label for="${id}">${label}</label><input id="${id}" value="${val(id)}" ${extra}></div>`,
@@ -588,7 +606,7 @@ ${editing?'':`<label class="ck" style="margin-top:.8rem"><input type="checkbox" 
 const SCREENS={
 // Step 1: Check bulletin
 bulletin:()=>{const lock=S.bul.ok&&S.sent;return `<p class="lead">Paste the official bulletin, then check what the AI read.</p>
-<label for="b-text">Official bulletin</label><textarea id="b-text">${esc(S.bul.text)}</textarea><button class="pri" id="b-run" style="margin:.6rem 0 1rem;width:100%">${S.bul.ok?'Read a new bulletin':'Read this bulletin'}</button>
+<label for="b-text">Official bulletin</label><textarea id="b-text" ${BLANK?'placeholder="Paste a PAGASA or NDRRMC bulletin, or write your own"':''}>${esc(S.bul.text)}</textarea><button class="pri" id="b-run" style="margin:.6rem 0 1rem;width:100%">${S.bul.ok?'Read a new bulletin':'Read this bulletin'}</button>
 ${S.bul.f?`<section class="sect"><h3>Is each field correct?</h3><div class="sbox"><div class="card"><div class="row sp"><span class="note">${Object.keys(S.bul.f).filter(k=>S.bul.chk[k]==='ok').length} of ${Object.keys(S.bul.f).length} marked correct</span></div>
 ${Object.entries(S.bul.f).map(([k,v])=>{const st=S.bul.chk[k]||'';return `<div class="chk ${st}"><span class="k">${FIELD_LABEL[k]}</span><input type="text" id="bf-${k}" data-k="${k}" value="${esc(v)}" aria-label="${FIELD_LABEL[k]}" ${lock||st!=='no'?'readonly':''}>${lock?'':`<div class="yn" role="group" aria-label="${FIELD_LABEL[k]}"><button class="ok" data-yn="ok" data-key="${k}" aria-pressed="${st==='ok'}">✓ Correct</button><button class="no" data-yn="no" data-key="${k}" aria-pressed="${st==='no'}">✗ Wrong</button></div>`}${st==='no'&&!lock?`<p class="note" style="width:100%;margin:0;color:var(--r)">${k==='level'?'Type the signal number, 1 to 5':v.trim()?'Type the right value':'This is empty. Type the value or “not stated”'}, then press ✓ Correct.</p>`:''}</div>`}).join('')}
 ${S.bul.ok?`<p style="color:var(--g);font-weight:700;margin:.8rem 0 0">✓ Every field checked by officer</p>`:''}</div></div></section>`:''}
@@ -615,7 +633,7 @@ ${S.sent?`<div class="confirm" style="border-color:var(--g)"><b style="color:var
 
 // Step 4: Replies
 replies:()=>!S.sent?blocked('Send the alerts first.','notify'):`<p class="lead">Urgent replies come first. You decide each one.</p>
-${S.repLeft||S.repTotal===null?`<p class="arrivals waiting">Waiting for replies… ${S.rep.length} of ${S.repTotal||0} received (simulated)</p>`:`<p class="arrivals">All ${S.rep.length} replies received (simulated)</p>`}
+${BLANK?replyForm():S.repLeft||S.repTotal===null?`<p class="arrivals waiting">Waiting for replies… ${S.rep.length} of ${S.repTotal||0} received (simulated)</p>`:`<p class="arrivals">All ${S.rep.length} replies received (simulated)</p>`}
 ${S.rep.some(p=>!p.done&&sortReply(p.text)[0]==='safe')?`<button id="allsafe" style="margin-bottom:.8rem">Accept all “safe” replies (${S.rep.filter(p=>!p.done&&sortReply(p.text)[0]==='safe').length})</button>`:''}
 <div class="stack">${S.rep.map((p,i)=>[p,i]).sort((a,b)=>(settled(a[0])-settled(b[0]))||(['rescue','wait','evac','safe'].indexOf(sortReply(a[0].text)[0])-['rescue','wait','evac','safe'].indexOf(sortReply(b[0].text)[0]))).map(([p,i])=>{const r=byId(p.id),t=sortReply(p.text);return`<div class="card ${settled(p)?'settled':''}" style="border-left:6px solid ${STATUS[t[0]][1]}"><div class="row sp"><span class="name">${esc(r.name)}</span><span class="pill" style="background:${STATUS[t[0]][1]}">${t[0]==='wait'?'Unclear':STATUS[t[0]][0]}</span></div><div class="note">from ${esc(responderFor(r).name)} · ${esc(r.purok)}</div><div class="sms" lang="tl" style="margin:.45rem 0">“${esc(p.text)}”</div><div class="note">${t[1].length?'Matched words: '+t[1].map(esc).join(', '):'No clear words. Read and decide.'}</div>
 ${p.done&&!settled(p)?`<div class="row" style="margin-top:.5rem">${nextActions(r)}</div>`:p.done?`<p class="note" style="margin:.4rem 0 0"><b>Done${r.status==='rescue'&&r.team?` · Team ${r.team} assigned${r.active?'':', next in line'}`:''}</b></p>`:`<div class="row" style="margin-top:.5rem">${t[0]==='wait'?['rescue','unreach','evac','safe'].map(k=>`<button data-acc="${i}" data-st="${k}" style="border:2px solid ${STATUS[k][1]};color:${STATUS[k][1]}">${STATUS[k][0]}</button>`).join(''):`${t[0]==='rescue'?'':`<button class="pri" data-acc="${i}" data-st="${t[0]}">Mark ${STATUS[t[0]][0].toLowerCase()}</button>`}<button ${t[0]==='rescue'?'class="red" ':''}data-acc="${i}" data-st="rescue">Needs rescue</button>`}</div>`}</div>`}).join('')}</div>`,
@@ -645,14 +663,14 @@ form:()=>personForm()
 // The need that counts most, for the resident cards
 const topNeed=r=>[...r.flags].sort((a,b)=>(NEEDS[b]||0)-(NEEDS[a]||0))[0];
 const PAGE_VIEW={
-dashboard:()=>`<div class="row1">${weatherCard()}${advisory()}</div>${tiles()}<div class="row2">${mapPanel()}${statusRing()}</div><div class="row3">${forecastCard()}${recentAlerts()}${quickActions()}</div>`,
+dashboard:()=>`<div class="row1 ${BLANK?'one':''}">${BLANK?'':weatherCard()}${advisory()}</div>${tiles()}<div class="row2">${mapPanel()}${statusRing()}</div><div class="row3 ${BLANK?'two':''}">${BLANK?'':forecastCard()}${recentAlerts()}${quickActions()}</div>`,
 map:()=>mapPanel('mapfull'),
 // Before a response this page only offers START; during one it shows the guided steps
 alerts:()=>S.started?stepView()+(['rank','status'].includes(S.step)?`<div class="side">${mapPanel()}</div>`:''):`<div class="row1" style="grid-template-columns:minmax(0,1fr)">${advisory()}${recentAlerts()}</div>`,
 residents:()=>`<section class="panel"><div class="ph"><h2>Registered people (${S.res.length})</h2><span class="note">People who can't receive or act on a warning alone. Registered with consent.</span></div>
 <div class="row" style="margin-bottom:.8rem"><input id="q" placeholder="Search by name or need" aria-label="Search people" style="flex:1 1 12rem" value="${esc(S.q)}"><button class="pri" id="addbtn">+ Add a person</button></div>
 ${S.note?`<p role="status" style="color:var(--g);font-weight:700;margin:0 0 .8rem">✓ ${esc(S.note)}</p>`:''}
-<div class="people">${queue().filter(r=>!S.q||(r.name+' '+r.flags.join(' ')+' '+PHONE_LABEL[r.phone]).toLowerCase().includes(S.q.toLowerCase())).map(r=>`<button data-person="${r.id}"><span class="num" style="background:${personColour(r)}">${rankOf(r)}</span><span><span class="name">${esc(r.name)}, ${r.age}</span><br>${esc(topNeed(r))} · ${PHONE_LABEL[r.phone]}</span>${r.status?`<span class="pill" style="background:${STATUS[r.status][1]}">${STATUS[r.status][0]}</span>`:'<span class="tag">Registered</span>'}</button>`).join('')||'<p class="note">No one matches that search.</p>'}</div><p class="note" style="margin:.8rem 0 0">Numbers show who goes first. Press a name for details.</p></section>`,
+<div class="people">${queue().filter(r=>!S.q||(r.name+' '+r.flags.join(' ')+' '+PHONE_LABEL[r.phone]).toLowerCase().includes(S.q.toLowerCase())).map(r=>`<button data-person="${r.id}"><span class="num" style="background:${personColour(r)}">${rankOf(r)}</span><span><span class="name">${esc(r.name)}, ${r.age}</span><br>${esc(topNeed(r))} · ${PHONE_LABEL[r.phone]}</span>${r.status?`<span class="pill" style="background:${STATUS[r.status][1]}">${STATUS[r.status][0]}</span>`:'<span class="tag">Registered</span>'}</button>`).join('')||`<p class="note">${S.res.length?'No one matches that search.':'No one yet. Press “+ Add a person”. Use made-up names only.'}</p>`}</div><p class="note" style="margin:.8rem 0 0">Numbers show who goes first. Press a name for details.</p></section>`,
 centers:()=>`<div class="people">${CENTERS.map(([name,has])=>{const go=S.res.filter(r=>shelterName(r)===name);return `<section class="panel"><div class="ph"><h2>${name}</h2><span class="tag">${has}</span></div><p style="margin:0"><b>${go.length}</b> registered people go here<br><b>${go.filter(r=>r.status==='evac').length}</b> marked Evacuated</p></section>`}).join('')}</div>`,
 reports:()=>`<section class="panel"><div class="ph"><h2>Activity log</h2><span class="row"><button id="printlog">Print log</button><button id="printlist">Print list</button></span></div><p class="lead">Every decision, with the time.</p><ol class="log">${S.log.map(l=>`<li><span class="note">${l[0]}</span> ${esc(l[1])}</li>`).join('')}</ol></section>`,
 settings:()=>`<section class="panel"><div class="row"><button data-big aria-pressed="${document.documentElement.classList.contains('big')}">A+ Larger text</button><button id="reset">Start the demo over</button></div><p class="note" style="margin:1rem 0 0">All people, places, bulletins and replies in this demo are made up.<br>Simple pattern matching stands in for the AI. No real messages are sent.<br>Ilocano and Tagalog wording is a draft for native speakers to check.</p></section>`
@@ -754,7 +772,7 @@ document.addEventListener('click',e=>{
   if(K==='time'&&v==='ok'&&val!==S.bul.time){S.bul.time=val;const by=twoHoursBefore(val);if(by&&by!==S.bul.f.by){S.bul.f.by=by;delete S.bul.chk.by;log(`Leave home by changed to ${by} because landfall changed`)}} /* the officer then checks the new time */
   if(v!==was)log(v==='ok'?`Officer marked ${FIELD_LABEL[K]} correct: ${S.bul.f[K]||'(empty)'}`:`Officer marked ${FIELD_LABEL[K]} ${bad||'wrong'} and is fixing it`);
   const all=Object.keys(S.bul.f).every(k=>S.bul.chk[k]==='ok');if(all&&!S.bul.ok)log('Officer checked and confirmed every bulletin field');if(!all)S.ranked=S.sent;S.bul.ok=all;render();if(v==='no'){const i=$('bf-'+b.dataset.key);i.focus();i.select()}return}
- if(b.id==='b-run'){S.bul.text=$('b-text').value;S.bul.f=readBulletin(S.bul.text);S.bul.time=S.bul.f.time;S.bul.chk={};S.bul.ok=false;S.ranked=S.sent;S.t0=S.t0||Date.now();log('Bulletin received and read');return render()}
+ if(b.id==='b-run'){if(BLANK&&!$('b-text').value.trim())return $('b-text').focus();S.bul.text=$('b-text').value;S.bul.f=readBulletin(S.bul.text);S.bul.time=S.bul.f.time;S.bul.chk={};S.bul.ok=false;S.ranked=S.sent;S.t0=S.t0||Date.now();log('Bulletin received and read');return render()}
  // Step 2: move someone up (a reason is required)
  if(b.dataset.pin){S.pinAsk=+b.dataset.pin;S.why='';render();$('why').focus();return}
  if(b.id==='pin-no'){S.pinAsk=null;return render()}
@@ -798,26 +816,31 @@ document.addEventListener('click',e=>{
 // Typing: keep what was typed when the page redraws
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='b-text')S.bul.text=t.value;if(t.id==='why')S.why=t.value;if(t.id==='msg')S.draft=t.value;if(t.dataset.k)S.bul.f[t.dataset.k]=t.value;
  if(t.form&&t.form.id==='add'){const v=S.form.v;if(t.name==='need')v.needs=[...t.form.querySelectorAll('[name=need]:checked')].map(x=>x.value);else v[t.id]=t.type==='checkbox'?t.checked:t.value}
+ if(t.id==='rep-text')S.newRep.text=t.value;if(t.id==='rep-who')S.newRep.id=t.value;
  if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(p,p)}});
+// Blank version: a typed reply joins the list for the officer to decide
+document.addEventListener('submit',e=>{if(e.target.id!=='addrep')return;e.preventDefault();const r=byId($('rep-who').value),text=$('rep-text').value.trim();
+ if(text){S.rep.push({id:r.id,text,done:false});S.newRep={id:'',text:''};log(`Reply typed in from ${responderFor(r).name} about ${r.name}`);render()}$('rep-text').focus({preventScroll:true})});
 // Saving a new or edited person
 document.addEventListener('submit',e=>{if(e.target.id!=='add')return;e.preventDefault();const f=S.form,v=id=>$(id).value.trim(),flags=[...e.target.querySelectorAll('[name=need]:checked')].map(x=>x.value);
  const empty=['a-name','a-home','a-tell'].find(id=>!v(id));if(empty||!flags.length){f.error=empty?'Fill in the name, address and how to tell them.':'Tick at least one need.';render();return (empty?$(empty):document.querySelector('[name=need]')).focus()}
  const old=f.id===null?null:byId(f.id),same=old&&old.flags.join()===flags.join(),purok=v('a-purok'),P=+purok.slice(-1),moved=!old||old.purok!==purok;
  const data={name:v('a-name'),age:+v('a-age'),title:v('a-title'),flags,phone:v('a-phone'),lang:v('a-lang'),family:v('a-fam'),tell:v('a-tell'),bring:v('a-bring'),alert:v('a-phone')==='none'?'none':v('a-alert')==='auto'?autoAlert(flags,v('a-phone')):v('a-alert'),
   zone:+v('a-zone'),need:same?old.need:needLevel(flags),diff:+v('a-diff'),sup:same?old.sup:flags.includes('Lives alone')?0:1,purok,home:v('a-home'),access:v('a-access')||'No notes yet',
-  ...(moved?{x:[0,470,300,140][P]+Math.round(Math.random()*60-30),y:[0,250,215,100][P]+Math.round(Math.random()*40-20)}:{})};
+  ...(moved?BLANK?freeSpot(P,old):{x:[0,470,300,140][P]+Math.round(Math.random()*60-30),y:[0,250,215,100][P]+Math.round(Math.random()*40-20)}:{})};
  if(old)Object.assign(old,data);else S.res.push({...NO_STATUS,id:Math.max(SAMPLE_PEOPLE.length-1,...S.res.map(r=>r.id))+1,...data,status:S.sent?'wait':null});
  S.form=null;log(old?`Details changed: ${data.name}`:'Added with consent: '+data.name);if(old)return openSheet('person',old.id);S.note=data.name+' was added';closeSheet()});
 
 // Asks before a refresh or closed tab wipes an active response
-addEventListener('beforeunload',e=>{if(S.started){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(S.started||BLANK&&S.res.length){e.preventDefault();e.returnValue=''}});
 
 /* ========== START THE DEMO ========== */
 function clock(){const d=new Date();$('date').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});$('time').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
 $('pages').innerHTML=Object.entries(PAGES).map(([k,[name,icon]])=>`<li><button data-page="${k}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd">${icon}</svg>${esc(name)}</button></li>`).join('');
 wideScreen.addEventListener('change',()=>toggleMenu(false));
 clock();setInterval(clock,15000);
-fresh();log('Demo opened with 10 made-up residents');render();
+if(BLANK){document.title='Ingat BarangAI Blank Demo';$('strip').textContent='Blank demo · use made-up names only · nothing is sent or saved';$('modelink').href='?';$('modelink').textContent='← Back to the story demo';$('modelink').className='back'}
+fresh();log(BLANK?'Blank demo opened with an empty list':'Demo opened with 10 made-up residents');render();
 }
 </script>
 </body>
