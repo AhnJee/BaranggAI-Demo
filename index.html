@@ -32,8 +32,8 @@ fieldset{border:1px solid #b9c7da;border-radius:.55rem;margin:.7rem 0 0;padding:
 button:disabled{background:#e4e9f0;color:#51607a;border-color:#b9c7da;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* sidebar: always there on a laptop, opened with the Menu button on smaller screens */
-.nav{background:var(--deep);color:#fff;padding:1rem .6rem;display:flex;flex-direction:column;gap:1rem;overflow:auto}
+/* sidebar: the arrow slides it away to the left, the Menu button brings it back; on small screens it starts closed */
+.nav{transition:transform .28s ease,visibility 0s;background:var(--deep);color:#fff;padding:1rem .6rem;display:flex;flex-direction:column;gap:1rem;overflow:auto}
 .brand{display:flex;gap:.7rem;align-items:center;padding:0 .3rem}
 .logo{width:3.6rem;height:3.6rem;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
 .logo svg{width:60%;height:60%}
@@ -51,17 +51,18 @@ button:disabled{background:#e4e9f0;color:#51607a;border-color:#b9c7da;cursor:not
 .strip{margin:0 -22px;padding:.4rem 22px;background:linear-gradient(90deg,#fff,#c8d0da 50%,#fff);font-size:.875rem;text-align:center}
 .top{display:none}
 .head{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;align-items:center;padding:1rem 0 .9rem}
-.head>div:first-child{flex:1 1 18rem}
+.head>div:not(.when){flex:1 1 18rem}
 h1{font:700 clamp(1.75rem,3.4vw,2.6rem)/1 var(--head);letter-spacing:-.025em;margin:0;padding-top:.15em}#pageh:focus,#main:focus{outline:none}
 .head p{margin:.1rem 0 0;font-size:1.1rem}
-.when{text-align:right;line-height:1.3;white-space:nowrap;flex:none}.nscrim{display:none}.when b{display:block}
+.when{text-align:right;line-height:1.3;white-space:nowrap;flex:none}.nscrim,#showmenu{display:none}#showmenu{gap:.5rem;align-items:center}#showmenu svg{width:1.4rem;height:1.4rem}.when b{display:block}
 .aa{font-size:1.2rem;font-weight:700}.head #big{display:flex;gap:.5rem;align-items:center;border-radius:2rem}
 button[data-big][aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
-@media(min-width:1100px){#app{display:grid;grid-template-columns:15.5rem minmax(0,1fr)}.nav{position:sticky;top:0;height:100vh}.nav [data-navclose]{display:none}}
+@media(min-width:1100px){#app{display:grid;grid-template-columns:15.5rem minmax(0,1fr);transition:grid-template-columns .28s ease}.nav{width:15.5rem}.nav{position:sticky;top:0;height:100vh}.nav .brand{gap:.5rem;padding-right:0}.nav .bname{font-size:1.45rem;flex:1}
+#app.navhide{grid-template-columns:0rem minmax(0,1fr)}.navhide .nav{transform:translateX(-100%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}.navhide #showmenu{display:flex}}
 @media(max-width:1099px){.top{display:flex;align-items:center;gap:.7rem;background:var(--deep);color:#fff;margin:0 -22px;padding:.45rem 22px}.top .logo{width:2.6rem;height:2.6rem}.top .bname{font-size:1.35rem;flex:1}
 .top #menu{background:transparent;color:#fff;border-color:#8fa3c4;display:flex;gap:.5rem;align-items:center}.top #menu svg{width:1.4rem;height:1.4rem}
-.nav{position:fixed;inset:0 auto 0 0;width:min(19rem,88vw);z-index:31;visibility:hidden;transform:translateX(-100%)}.nav .brand .bname{flex:1}
-.navopen .nav{visibility:visible;transform:none;box-shadow:8px 0 24px rgba(0,0,0,.3)}.navopen .nscrim{display:block;position:fixed;inset:0;background:rgba(22,32,43,.5);z-index:30}}
+.nav{position:fixed;inset:0 auto 0 0;width:min(19rem,88vw);z-index:31;visibility:hidden;transform:translateX(-100%);transition:transform .28s ease,visibility 0s .28s}.nav .brand .bname{flex:1}
+.navopen .nav{visibility:visible;transform:none;transition:transform .28s ease,visibility 0s;box-shadow:8px 0 24px rgba(0,0,0,.3)}.navopen .nscrim{display:block;position:fixed;inset:0;background:rgba(22,32,43,.5);z-index:30}}
 
 /* dashboard */
 .panel{background:var(--card);border:1px solid var(--edge);border-radius:12px;box-shadow:var(--sh);padding:18px}
@@ -221,14 +222,14 @@ body.printing #print{display:block;color:#000;font-size:8.8pt;line-height:1.25}
 <div id="app">
 <a class="skip" href="#main">Skip to content</a>
 <aside class="nav" id="nav">
- <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#17223b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 24 8l18 14"/><path d="M11 19v21h26V19"/><circle cx="20" cy="27" r="3.2"/><path d="M14.5 40c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5"/><circle cx="30" cy="29" r="2.6"/><path d="M26 40c.3-3 1.8-5 4-5s3.7 2 4 5"/></svg></div><span class="bname">Ingat BarangAI</span><button class="ib" data-navclose aria-label="Close menu"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+ <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#17223b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 24 8l18 14"/><path d="M11 19v21h26V19"/><circle cx="20" cy="27" r="3.2"/><path d="M14.5 40c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5"/><circle cx="30" cy="29" r="2.6"/><path d="M26 40c.3-3 1.8-5 4-5s3.7 2 4 5"/></svg></div><span class="bname">Ingat BarangAI</span><button class="ib" data-navclose aria-label="Hide menu" title="Hide menu"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-7 7 7 7M20 5l-7 7 7 7"/></svg></button></div>
  <nav aria-label="Pages"><ul id="pages"></ul></nav>
 </aside>
 <div class="nscrim" data-navclose></div>
 <div class="body" id="body">
  <p class="strip">Demo · Brgy. Sample, Baguio City · all people, bulletins and replies are made up</p>
  <div class="top"><div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#17223b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 24 8l18 14"/><path d="M11 19v21h26V19"/><circle cx="20" cy="27" r="3.2"/><path d="M14.5 40c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5"/><circle cx="30" cy="29" r="2.6"/><path d="M26 40c.3-3 1.8-5 4-5s3.7 2 4 5"/></svg></div><span class="bname">Ingat BarangAI</span><button id="menu" aria-expanded="false" aria-controls="nav"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</button></div>
- <header class="head"><div><h1 id="pageh" tabindex="-1"></h1><p id="tagline"></p></div><div class="when"><b id="date"></b> <span id="time"></span></div><button id="big" data-big aria-pressed="false"><span class="aa" aria-hidden="true">A+</span>Larger text</button></header>
+ <header class="head"><button id="showmenu" aria-expanded="false" aria-controls="nav"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l7 7-7 7M12 5l7 7-7 7"/></svg>Menu</button><div><h1 id="pageh" tabindex="-1"></h1><p id="tagline"></p></div><div class="when"><b id="date"></b> <span id="time"></span></div><button id="big" data-big aria-pressed="false"><span class="aa" aria-hidden="true">A+</span>Larger text</button></header>
  <section class="ban" id="ban" aria-label="Typhoon response" hidden></section>
  <div class="sum" id="sum" hidden></div>
  <nav class="bar" id="bar" aria-label="Response steps" hidden></nav>
@@ -432,6 +433,9 @@ function goStep(k){if(!S.started||!canOpen(k))return;S.page='alerts';S.step=k;S.
 function goPage(k){S.page=k;S.sheet=null;S.note='';S.q='';toggleMenu(false);render();if(k==='alerts'&&S.started)return toStep();scrollTo(0,0);$('pageh').focus({preventScroll:true})}
 // Opens or closes the sidebar on small screens
 function toggleMenu(open){$('app').classList.toggle('navopen',open);$('menu').setAttribute('aria-expanded',open);$('body').inert=open;if(open)$('pages').querySelector('[aria-current]').focus()}
+// On a laptop the sidebar can be closed to give the page more room; a Menu button brings it back
+const wideScreen=matchMedia('(min-width:1100px)');
+function hideSidebar(hide){$('app').classList.toggle('navhide',hide);(hide?$('showmenu'):$('pages').querySelector('[aria-current]')).focus()}
 const menuOpen=()=>$('app').classList.contains('navopen');
 // Scrolls to the top of the current step
 function toStep(){scrollTo(0,$('ban').getBoundingClientRect().top+scrollY-10);$('steph').focus({preventScroll:true})}
@@ -720,13 +724,14 @@ document.addEventListener('pointerdown',()=>pressing=true);
 // Every click on the page comes through here
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-close]'))return closeSheet();
- if(e.target.closest('[data-navclose]')){toggleMenu(false);return $('menu').focus()}
+ if(e.target.closest('[data-navclose]')){if(wideScreen.matches)return hideSidebar(true);toggleMenu(false);return $('menu').focus()}
  if(e.target.closest('.skip')){e.preventDefault();return $('main').focus()}
  const g=e.target.closest('[data-person]');if(g)return openSheet('person',+g.dataset.person);
  const o=e.target.closest('[data-open]');if(o)return goStep(o.dataset.open);
  const b=e.target.closest('button');if(!b)return;const r=byId(b.dataset.for??S.pid);
  // Starting, moving between steps, finishing and ending
  if(b.id==='menu')return toggleMenu(true);
+ if(b.id==='showmenu')return hideSidebar(false);
  if(b.dataset.page)return goPage(b.dataset.page);
  if(b.hasAttribute('data-start')){S.started=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});log('Typhoon response started');return goStep('bulletin')}
  if(b.dataset.step)return goStep(b.dataset.step);
@@ -810,7 +815,7 @@ addEventListener('beforeunload',e=>{if(S.started){e.preventDefault();e.returnVal
 /* ========== START THE DEMO ========== */
 function clock(){const d=new Date();$('date').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});$('time').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
 $('pages').innerHTML=Object.entries(PAGES).map(([k,[name,icon]])=>`<li><button data-page="${k}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd">${icon}</svg>${esc(name)}</button></li>`).join('');
-matchMedia('(min-width:1100px)').addEventListener('change',()=>toggleMenu(false));
+wideScreen.addEventListener('change',()=>toggleMenu(false));
 clock();setInterval(clock,15000);
 fresh();log('Demo opened with 10 made-up residents');render();
 }
