@@ -297,6 +297,9 @@ const FORECAST=[['rain',15,17,'Heavy rain'],['storm',14,16,'Storm'],['rain',15,1
 // The two evacuation centers; shelter() picks the one that fits a person
 const CENTERS=[['Barangay Hall','Ramp, generator'],['Sample Elementary School','No ramp']];
 
+// Places on the map: [name, x, y, symbol]. Dark squares, so they are not mistaken for people (round pins)
+const LANDMARKS=[['Barangay Hall',520,250,'<path d="M11.200 1h1.600v.600H18v3.800h-5.200V7L21 11.500V13H3v-1.500L11.200 7zM5 14.500h2.500v5H5zM10.700 14.500h2.600v5h-2.600zM16.500 14.500H19v5h-2.500zM3 20.700h18V23H3z"/>'],['School',591,308,'<path d="M12 4 .800 9.500 12 15l9-4.400V17h1.800V9.500zM5 13.600V17c2 2.800 12 2.800 14 0v-3.400l-7 3.500z"/>'],['Chapel',348,74,'<path d="M11 1h2v2h2.200v2H13v2.200l6 4.800v11h-5v-5a2 2 0 0 0-4 0v5H5V12l6-4.800V5H8.800V3H11z"/>']];
+
 /* ========== STATE AND SMALL HELPERS ========== */
 // S holds everything about the current response (S.res = residents, S.bul = bulletin, S.rep = replies)
 let S,lastFocus=null,lastKey=null;
@@ -525,7 +528,7 @@ function map(){const colour=inRankStep()?priorityColour:personColour,rk=new Map(
 <path d="M332 0C300 120 262 210 222 360" fill="none" stroke="#2563c9" stroke-width="7" opacity=".45"/>
 <path d="M0 340C200 305 400 262 640 182" fill="none" stroke="#8a948f" stroke-width="12" opacity=".7"/><path d="M0 340C200 305 400 262 640 182" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/>
 <g font-size="17" font-weight="700" fill="#16202b"><text x="14" y="26">Purok 3 · high landslide risk</text><text x="14" y="258">Purok 2 · creek</text><text x="440" y="26">Purok 1 · low risk</text><text x="70" y="350" font-weight="400" font-size="15">Sample Road</text></g>
-<g><rect x="503" y="238" width="34" height="26" rx="3" fill="#1f3d2f"/><text x="520" y="285" font-size="15" text-anchor="middle" fill="#16202b">Barangay Hall</text><rect x="574" y="300" width="34" height="26" rx="3" fill="#1f3d2f"/><text x="591" y="346" font-size="15" text-anchor="middle" fill="#16202b">School</text></g>
+${LANDMARKS.map(([name,x,y,icon])=>`<rect x="${x-19}" y="${y-19}" width="38" height="38" rx="7" fill="#17223b"/><svg x="${x-15}" y="${y-15}" width="30" height="30" viewBox="0 0 24 24" fill="#fff">${icon}</svg><text x="${x}" y="${y+36}" font-size="15" text-anchor="middle" fill="#16202b">${name}</text>`).join('')}
 ${S.res.map(r=>`<g data-person="${r.id}" role="button" tabindex="0" aria-label="#${rk.get(r.id)} ${esc(r.name)}" style="cursor:pointer"><circle cx="${r.x}" cy="${r.y}" r="16" fill="${colour(r)}" stroke="#fff" stroke-width="3"/><text x="${r.x}" y="${r.y+6}" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${rk.get(r.id)}</text>${r.team&&r.stage!=='done'?`<text x="${r.x+19}" y="${r.y-12}" font-size="15" font-weight="700" fill="#16202b">${r.team}</text>`:''}</g>`).join('')}</svg>`}
 
 // What the pin colours mean right now
